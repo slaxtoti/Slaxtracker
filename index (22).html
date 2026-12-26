@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>SlaxTracker · Estudio de Animación</title>
+  <!-- Custom SVG favicon matching ChikiTracker identity -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3CradialGradient id='g' cx='0%25' cy='0%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%236E7BFF'/%3E%3Cstop offset='100%25' stop-color='%23000000' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='24' height='24' rx='5' fill='%23000000'/%3E%3Crect width='24' height='24' rx='5' fill='url(%23g)'/%3E%3Ccircle cx='12' cy='12' r='6.5' fill='none' stroke='%23FFFFFF' stroke-width='1.8' stroke-dasharray='2 2'/%3E%3Cpath d='M10.5 9.2l4.5 2.8-4.5 2.8V9.2z' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --accent: #6E7BFF;
+      --accent-soft: rgba(110, 123, 255, 0.16);
+      --accent-border: rgba(110, 123, 255, 0.42);
+      --accent-glow: rgba(110, 123, 255, 0.34);
+      --emerald: #30D158;
+      --emerald-soft: rgba(48, 209, 88, 0.16);
+      --emerald-border: rgba(48, 209, 88, 0.42);
+      --lg-surface: rgba(28, 28, 34, 0.66);
+      --lg-sub: rgba(44, 44, 54, 0.58);
+      --lg-highlight: rgba(255, 255, 255, 0.18);
+    }
+
+    html, body {
+      touch-action: manipulation;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #05060A;
+      background-image:
+        radial-gradient(ellipse 80% 45% at 15% -5%, rgba(110, 123, 255, 0.16), transparent 65%),
+        radial-gradient(ellipse 65% 40% at 92% 12%, rgba(110, 123, 255, 0.08), transparent 60%);
+      color: #F5F5F7;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    body.pseudo-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      overflow-y: auto;
+      background-color: #05060A;
+    }
+
+    /* Accent utilities */
+    .accent-bg {
+      background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 92%, #ffffff 8%), var(--accent));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .accent-text { color: var(--accent); }
+    .accent-soft-bg { background-color: var(--accent-soft); }
+    .accent-border { border-color: var(--accent-border); }
+    .accent-shadow { box-shadow: 0 10px 28px -6px var(--accent-glow); }
+
+    /* Liquid Glass (WWDC 2025 #356) */
+    .glass-card {
+      position: relative;
+      background: var(--lg-surface);
+      backdrop-filter: blur(28px) saturate(165%);
+      -webkit-backdrop-filter: blur(28px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow:
+        inset 0 1px 0 var(--lg-highlight),
+        0 14px 36px -12px rgba(0, 0, 0, 0.65);
+    }
+
+    .glass-sub {
+      background: var(--lg-sub);
+      backdrop-filter: blur(20px) saturate(150%);
+      -webkit-backdrop-filter: blur(20px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .liquid-pill-bar {
+      background: rgba(22, 22, 28, 0.72);
+      backdrop-filter: blur(32px) saturate(175%);
+      -webkit-backdrop-filter: blur(32px) saturate(175%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        0 18px 42px -10px rgba(0, 0, 0, 0.78);
+    }
+
+    /* Inner dial face for smart-clock timer */
+    .dial-well {
+      background: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.045), rgba(5, 6, 10, 0.92) 72%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        inset 0 -18px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Sliding pill indicators */
+    .nav-indicator {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc(50% - 4px);
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transform: translateX(0%);
+      transition: transform 340ms cubic-bezier(0.22, 1.25, 0.36, 1);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .day-pill-thumb {
+      position: absolute;
+      top: 2px;
+      bottom: 2px;
+      left: 0;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 0;
+      transition: transform 340ms cubic-bezier(0.2, 0.9, 0.3, 1), width 340ms cubic-bezier(0.2, 0.9, 0.3, 1);
+      will-change: transform, width;
+    }
+
+    .step-pill-thumb {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      height: 28px;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 0;
+      transition: transform 260ms cubic-bezier(0.2, 0.9, 0.3, 1), width 260ms cubic-bezier(0.2, 0.9, 0.3, 1);
+      will-change: transform, width;
+    }
+
+    @keyframes viewFadeSlideIn {
+      0% { opacity: 0; transform: translateY(10px) scale(0.99); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .view-enter {
+      animation: viewFadeSlideIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Week completion celebration */
+    .celebrate-glow {
+      position: absolute;
+      inset: -40% -20% auto -20%;
+      height: 70%;
+      background: radial-gradient(closest-side, var(--accent-glow), transparent);
+      opacity: 0.65;
+      pointer-events: none;
+    }
+    @keyframes celebratePop {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .celebrate-pop { animation: celebratePop 320ms cubic-bezier(.2,.9,.3,1.2) both; }
+    .celebrate-burst { position: absolute; inset: 0; pointer-events: none; }
+    .celebrate-burst span {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 7px;
+      height: 7px;
+      margin: -3.5px;
+      border-radius: 9999px;
+      background: var(--accent);
+      opacity: 0;
+      animation: celebrateBurst 900ms ease-out forwards;
+    }
+    .celebrate-burst span:nth-child(3n) { background: #FFFFFF; }
+    @keyframes celebrateBurst {
+      0% { transform: translate(0, 0) scale(0.6); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(1); opacity: 0; }
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .nav-indicator, .day-pill-thumb, .step-pill-thumb, .view-enter, .celebrate-pop, .celebrate-burst span {
+        transition: none;
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#05060A] text-[#F5F5F7] antialiased selection:bg-[#6E7BFF]/30">
+
+  <!-- Toast notification matching ChikiTracker -->
+  <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-[120] pointer-events-none transition-all duration-300 opacity-0 -translate-y-2">
+    <div class="liquid-pill-bar text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-2">
+      <span id="toast-dot" class="w-2 h-2 rounded-full accent-bg"></span>
+      <span id="toast-msg">Listo</span>
+    </div>
+  </div>
+
+  <!-- Main Desktop-First Container -->
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-28 md:pb-12">
+
+    <!-- Top Liquid Glass Header -->
+    <header class="liquid-pill-bar rounded-[26px] px-4 py-2.5 mb-5 flex items-center justify-between gap-3">
+      <!-- Left: Brand -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-2xl accent-bg flex items-center justify-center text-white shadow-lg shrink-0">
+          <!-- Minimalist timer/clapper SVG icon -->
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="13" r="7.5" />
+            <path d="M12 9.5v3.5l2.5 1.5" />
+            <path d="M9 2.5h6" />
+            <path d="M12 2.5v3" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-none truncate">SlaxTracker</h1>
+            <button id="sync-status-dot" type="button" onclick="window.showSyncStatus()"
+              class="w-2.5 h-2.5 rounded-full bg-[#6E7BFF] shrink-0 transition-colors cursor-pointer ring-2 ring-white/10 hover:scale-125"
+              title="Conectando con Firebase..." aria-label="Estado de sincronización con Firebase"></button>
+          </div>
+          <p class="text-[11px] text-[#A1A1A6] mt-0.5 font-medium truncate">Estudio de animación · @Slax_toti</p>
+        </div>
+      </div>
+
+      <!-- Center: Desktop Sliding Segmented Switch -->
+      <nav aria-label="Navegación principal" class="hidden md:grid relative grid-cols-2 items-center bg-black/45 p-1 rounded-full border border-white/10 w-[236px] h-10 shrink-0">
+        <div id="desktop-nav-indicator" class="nav-indicator" aria-hidden="true"></div>
+        <button id="desk-tab-work" type="button" onclick="window.switchTab('work')"
+          class="relative z-10 h-full rounded-full text-xs font-bold text-white transition-colors flex items-center justify-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span>Trabajo</span>
+        </button>
+        <button id="desk-tab-progress" type="button" onclick="window.switchTab('progress')"
+          class="relative z-10 h-full rounded-full text-xs font-semibold text-[#A1A1A6] hover:text-white transition-colors flex items-center justify-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          <span>Progreso</span>
+        </button>
+      </nav>
+
+      <!-- Right: Today pill, Mute toggle, Fullscreen button -->
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="today-date-pill" class="hidden sm:inline-flex items-center gap-1.5 glass-sub px-3 py-1.5 rounded-full text-[11px] font-semibold text-[#A1A1A6]">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#6E7BFF]"></span>
+          <span id="today-date-text">Hoy</span>
+        </span>
+        <button id="btn-mute" type="button" onclick="window.toggleMute()" title="Silenciar / Activar sonido"
+          class="w-9 h-9 rounded-full glass-sub flex items-center justify-center text-white/85 hover:text-white active:scale-95 transition">
+          <svg id="icon-sound-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></svg>
+          <svg id="icon-sound-off" class="w-4 h-4 hidden text-[#A1A1A6]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6"/></svg>
+        </button>
+        <button id="btn-fullscreen" type="button" onclick="window.toggleFullscreen()"
+          class="glass-sub px-3.5 h-9 rounded-full text-xs font-semibold text-white/90 hover:text-white hover:bg-white/10 active:scale-95 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/></svg>
+          <span class="hidden sm:inline" id="fs-label">Pantalla completa</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: TRABAJO (Desktop 2-column grid)                             -->
+    <!-- =================================================================== -->
+    <main id="view-work" class="grid grid-cols-1 lg:grid-cols-[430px_1fr] gap-5 items-start">
+
+      <!-- Left Column: Smart-Clock Radial Tick Timer -->
+      <section class="glass-card rounded-[34px] p-5 sm:p-6 flex flex-col gap-5">
+        <!-- Top badge row -->
+        <div class="flex items-center justify-between gap-2">
+          <span id="block-badge" class="text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full accent-soft-bg accent-text border accent-border">
+            BLOQUE 1 / 12 · 30 MIN
+          </span>
+          <span id="status-pill" class="text-[11px] font-semibold px-3 py-1 rounded-full glass-sub text-[#A1A1A6] flex items-center gap-1.5">
+            <span id="status-dot" class="w-1.5 h-1.5 rounded-full bg-[#A1A1A6]"></span>
+            <span id="status-text">Listo</span>
+          </span>
+        </div>
+
+        <!-- 310px Radial Tick Dial -->
+        <div class="dial-well rounded-full w-[290px] h-[290px] sm:w-[310px] sm:h-[310px] mx-auto relative flex items-center justify-center p-2">
+          <svg id="tick-svg" class="w-full h-full -rotate-90" viewBox="0 0 260 260" aria-hidden="true"></svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-8 pointer-events-none">
+            <div id="dial-countdown" class="text-[3.4rem] sm:text-[3.75rem] font-extrabold tracking-tight tabular-nums leading-none text-white">30:00</div>
+            <div id="dial-phase" class="mt-2.5 text-xs font-bold accent-text uppercase tracking-wider max-w-[190px] truncate">4. SFX y música</div>
+            <div id="dial-daily-total" class="mt-1 text-[11px] font-medium text-[#A1A1A6] tabular-nums">00:00:00 / 06:00:00</div>
+          </div>
+        </div>
+
+        <!-- Controls: Reset / Large Play-Pause / +30m quick complete -->
+        <div class="flex items-center justify-center gap-5">
+          <button type="button" onclick="window.resetCurrentBlock()" title="Reiniciar bloque actual (30 min)"
+            class="w-12 h-12 rounded-full glass-sub flex items-center justify-center text-white/80 hover:text-white hover:bg-white/15 active:scale-95 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" />
+            </svg>
+          </button>
+
+          <button id="btn-play-pause" type="button" onclick="window.toggleTimer()" title="Iniciar / Pausar (Espacio)"
+            class="w-16 h-16 rounded-full accent-bg accent-shadow flex items-center justify-center text-white active:scale-95 transition">
+            <svg id="icon-play" class="w-7 h-7 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="icon-pause" class="w-7 h-7 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+          </button>
+
+          <button type="button" onclick="window.quickCompleteBlock()" title="Completar bloque de 30 min ahora"
+            class="w-12 h-12 rounded-full glass-sub flex items-center justify-center text-xs font-extrabold text-white/85 hover:text-white hover:bg-white/15 active:scale-95 transition">
+            +30m
+          </button>
+        </div>
+
+        <!-- Daily progress bar + Sunday carryover -->
+        <div class="glass-sub rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span class="text-white">Meta diaria (6 h)</span>
+            <span id="daily-goal-label" class="accent-text tabular-nums">0.0 / 6.0 h · 0/12 bloques</span>
+          </div>
+          <div class="w-full h-2 bg-black/50 rounded-full overflow-hidden border border-white/10">
+            <div id="daily-goal-bar" class="h-full bg-[#6E7BFF] rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-[#A1A1A6]">
+            <span>Carreo domingo (Lun–Sáb):</span>
+            <span id="work-carryover-label" class="font-bold text-white/90 tabular-nums">0.0 h</span>
+          </div>
+        </div>
+        <p class="text-[11px] text-center text-[#A1A1A6]/80 -mt-2 hidden lg:block">
+          Atajo: presiona <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-white font-semibold">Espacio</kbd> para iniciar o pausar
+        </p>
+      </section>
+
+      <!-- Right Column: Pipeline + Today Logs -->
+      <div class="flex flex-col gap-5">
+
+        <!-- 1. Pipeline de Animación (6 Fases) -->
+        <section class="glass-card rounded-[28px] p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#A1A1A6]">Pipeline de Animación · 6 Fases</span>
+                <span id="pipeline-blocks-badge" class="text-[10px] font-bold accent-text accent-soft-bg px-2 py-0.5 rounded-full">0 bloques semana</span>
+              </div>
+              <input id="project-title-input" type="text"
+                aria-label="Título del proyecto activo"
+                class="mt-1 w-full bg-transparent text-lg sm:text-xl font-extrabold text-white tracking-tight focus:outline-none focus:ring-1 focus:ring-[#6E7BFF]/50 rounded-lg px-1 -ml-1 transition"
+                placeholder="Título del proyecto activo..." />
+            </div>
+
+            <!-- Sliding step pills 1..6 matching ChikiTracker -->
+            <div id="step-pills-track" class="relative flex items-center gap-1.5 py-1 shrink-0">
+              <div id="step-pill-thumb" class="step-pill-thumb accent-bg shadow-md" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <!-- 2x3 Phase Cards Grid -->
+          <div id="phases-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+
+          <!-- Optional short note for the active block -->
+          <div class="flex items-center gap-2 glass-sub rounded-2xl px-3.5 py-2.5">
+            <svg class="w-4 h-4 text-[#A1A1A6] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+            <input id="block-note-input" type="text" maxlength="80"
+              placeholder="Nota breve del bloque (opcional: escena, ajuste, cambio...)"
+              class="w-full bg-transparent text-xs text-white placeholder-[#A1A1A6] focus:outline-none" />
+          </div>
+        </section>
+
+        <!-- 2. Registros de Hoy -->
+        <section class="glass-card rounded-[28px] p-5 space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-extrabold text-white">Registros de hoy</h2>
+              <p class="text-xs text-[#A1A1A6]">Se guarda automáticamente un bloque al cumplir 30 minutos</p>
+            </div>
+            <span id="today-logs-badge" class="text-xs font-bold accent-text accent-soft-bg border accent-border px-3 py-1 rounded-full shrink-0">0 bloques · 0.0 h</span>
+          </div>
+
+          <div id="today-logs-list" class="space-y-2 max-h-[270px] overflow-y-auto no-scrollbar pr-0.5"></div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: PROGRESO (Desktop 2-column layout inspired by ChikiTracker) -->
+    <!-- =================================================================== -->
+    <main id="view-progress" class="hidden space-y-5">
+
+      <!-- Top Row: Constancia Semanal + Semanas Completadas -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Card A: Constancia Semanal -->
+        <section class="glass-card rounded-[28px] p-5 space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-base font-extrabold text-white">Constancia Semanal</h2>
+              <p class="text-xs text-[#A1A1A6]">Meta semanal: 36.0 h (Lunes a Sábado × 6 h)</p>
+            </div>
+            <span id="carryover-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full glass-sub text-[#A1A1A6] shrink-0">
+              Pendiente para domingo: 0.0 h
+            </span>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex justify-between text-xs font-bold">
+              <span class="text-[#6E7BFF]">Santi · @Slax_toti</span>
+              <span id="weekly-hours-text" class="text-white tabular-nums">0.0 / 36.0 h</span>
+            </div>
+            <div class="w-full h-3 bg-black/50 rounded-full overflow-hidden border border-white/10">
+              <div id="weekly-hours-bar" class="h-full bg-[#6E7BFF] rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 pt-1">
+            <div class="glass-sub rounded-2xl p-3 text-center">
+              <div id="stat-days-met" class="text-xl font-extrabold text-white">0 / 6</div>
+              <div class="text-[10px] text-[#A1A1A6] font-semibold uppercase tracking-wider mt-0.5">Días en meta</div>
+            </div>
+            <div class="glass-sub rounded-2xl p-3 text-center">
+              <div id="stat-total-blocks" class="text-xl font-extrabold text-white">0</div>
+              <div class="text-[10px] text-[#A1A1A6] font-semibold uppercase tracking-wider mt-0.5">Bloques 30m</div>
+            </div>
+            <div class="glass-sub rounded-2xl p-3 text-center">
+              <div id="stat-carryover-num" class="text-xl font-extrabold accent-text">0.0 h</div>
+              <div class="text-[10px] text-[#A1A1A6] font-semibold uppercase tracking-wider mt-0.5">Carreo dom</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Card B: Semanas Completadas -->
+        <section class="glass-card rounded-[28px] p-5 flex flex-col justify-between gap-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h2 class="text-base font-extrabold text-white">Semanas completadas</h2>
+              <p class="text-xs text-[#A1A1A6]">Se suman al pulsar «Reiniciar semana» el domingo</p>
+            </div>
+            <svg class="w-7 h-7 accent-text shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/>
+              <path d="M17 5h3v2a3 3 0 0 1-3 3"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/>
+            </svg>
+          </div>
+
+          <div class="flex items-end justify-between gap-4 flex-wrap">
+            <div class="glass-sub rounded-3xl px-5 py-3.5 border border-[#6E7BFF]/35 flex items-baseline gap-2">
+              <span id="completed-weeks-num" class="text-4xl font-extrabold text-white tracking-tight leading-none">0</span>
+              <span id="completed-weeks-label" class="text-xs font-semibold text-[#A1A1A6]">semanas</span>
+            </div>
+
+            <button type="button" onclick="window.openResetWeekConfirm()"
+              class="accent-bg accent-shadow text-white font-extrabold text-sm px-5 py-3.5 rounded-full active:scale-95 transition">
+              Reiniciar semana
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Middle: Horizontal 7-Day Selector Strip (ChikiTracker Style) -->
+      <nav aria-label="Días de la semana" class="glass-card rounded-[24px] p-1.5">
+        <div id="day-pills" class="relative grid grid-cols-7 gap-1">
+          <div id="day-pill-thumb" class="day-pill-thumb accent-bg shadow-md" aria-hidden="true"></div>
+        </div>
+      </nav>
+
+      <!-- Bottom 2-column grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-5 items-start">
+
+        <!-- Selected Day Card -->
+        <section class="glass-card rounded-[28px] p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span id="sel-day-badge" class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full accent-soft-bg accent-text border accent-border">DÍA 1</span>
+                <span id="sel-day-hours" class="text-xs font-bold text-[#A1A1A6] tabular-nums">0.0 / 6.0 h</span>
+              </div>
+              <h3 id="sel-day-title" class="text-lg font-extrabold text-white mt-1">Lunes</h3>
+            </div>
+
+            <button type="button" onclick="window.addManualBlockToSelectedDay()"
+              class="glass-sub hover:bg-white/10 text-white text-xs font-bold px-3.5 py-2 rounded-full active:scale-95 transition flex items-center gap-1.5">
+              <span>+ Añadir 30 min</span>
+            </button>
+          </div>
+
+          <div class="w-full h-2 bg-black/50 rounded-full overflow-hidden border border-white/10">
+            <div id="sel-day-bar" class="h-full bg-[#6E7BFF] rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+
+          <div id="sel-day-logs" class="space-y-2 max-h-[300px] overflow-y-auto no-scrollbar pr-0.5"></div>
+        </section>
+
+        <!-- Phase Breakdown Card -->
+        <section class="glass-card rounded-[28px] p-5 space-y-4">
+          <div>
+            <h3 class="text-base font-extrabold text-white">Desglose por Fase</h3>
+            <p class="text-xs text-[#A1A1A6]">Horas acumuladas esta semana en cada etapa</p>
+          </div>
+          <div id="phase-breakdown-list" class="space-y-3.5"></div>
+        </section>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Mobile Bottom Floating Dock -->
+  <footer class="md:hidden fixed bottom-3 inset-x-0 z-40 px-4 pointer-events-none">
+    <div class="relative max-w-xs mx-auto grid grid-cols-2 h-15 liquid-pill-bar rounded-full p-1.5 pointer-events-auto">
+      <div id="mobile-nav-indicator" class="nav-indicator" aria-hidden="true"></div>
+      <button id="mob-tab-work" type="button" onclick="window.switchTab('work')"
+        class="relative z-10 flex flex-col items-center justify-center gap-0.5 py-2 rounded-full accent-text transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span class="text-[11px] font-bold">Trabajo</span>
+      </button>
+      <button id="mob-tab-progress" type="button" onclick="window.switchTab('progress')"
+        class="relative z-10 flex flex-col items-center justify-center gap-0.5 py-2 rounded-full text-[#A1A1A6] transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        <span class="text-[11px] font-bold">Progreso</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- Active Break Modal (5 min, emerald #30D158) -->
+  <div id="break-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/80 backdrop-blur-2xl px-4" role="dialog" aria-modal="true" aria-labelledby="break-modal-title">
+    <div class="w-full max-w-md glass-card rounded-[32px] p-6 space-y-5 celebrate-pop border border-[#30D158]/35">
+      <div class="text-center space-y-1">
+        <span class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-[#30D158]/15 text-[#30D158] border border-[#30D158]/40">
+          Bloque de 30 min guardado
+        </span>
+        <h2 id="break-modal-title" class="text-2xl font-extrabold text-white tracking-tight pt-1">Pausa activa · 5 min</h2>
+      </div>
+
+      <!-- Mini emerald dial -->
+      <div class="dial-well rounded-full w-44 h-44 mx-auto relative flex items-center justify-center p-2">
+        <svg id="break-tick-svg" class="w-full h-full -rotate-90" viewBox="0 0 180 180" aria-hidden="true"></svg>
+        <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+          <div id="break-countdown" class="text-3xl font-extrabold text-[#30D158] tabular-nums leading-none">05:00</div>
+          <div class="text-[10px] text-[#A1A1A6] font-semibold uppercase tracking-wider mt-1">Descanso</div>
+        </div>
+      </div>
+
+      <p id="break-tip" class="text-xs text-[#A1A1A6] leading-relaxed glass-sub rounded-2xl p-3.5 text-center">
+        Relaja hombros y muñecas, toma agua y aplica la regla 20-20-20: mira un punto lejano durante 20 segundos.
+      </p>
+
+      <div class="space-y-1.5">
+        <label for="break-next-phase" class="text-[11px] font-bold text-[#A1A1A6] uppercase tracking-wider">Siguiente fase al continuar</label>
+        <select id="break-next-phase" class="w-full glass-sub rounded-2xl px-3.5 py-2.5 text-sm font-semibold text-white bg-[#1a1c24] focus:outline-none focus:ring-2 focus:ring-[#30D158]/50"></select>
+      </div>
+
+      <div class="grid grid-cols-[1fr_auto] gap-2.5">
+        <button type="button" onclick="window.continueAfterBreak()"
+          class="py-3.5 px-4 rounded-full font-extrabold text-sm text-[#05060A] bg-[#30D158] hover:brightness-105 active:scale-95 transition">
+          Continuar siguiente bloque (30m)
+        </button>
+        <button type="button" onclick="window.dismissBreakToReady()"
+          class="py-3.5 px-4 rounded-full font-bold text-xs glass-sub text-white/85 hover:text-white active:scale-95 transition">
+          Pausar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Week Confirmation Modal (no native confirm()) -->
+  <div id="confirm-reset-modal" class="fixed inset-0 z-[105] hidden items-center justify-center bg-black/75 backdrop-blur-xl px-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-sm glass-card rounded-[30px] p-6 text-center space-y-4 celebrate-pop">
+      <h3 class="text-lg font-extrabold text-white">¿Reiniciar la semana?</h3>
+      <p class="text-xs text-[#A1A1A6] leading-relaxed">
+        Se sumará <strong class="text-white">+1</strong> a tus semanas completadas y se limpiarán los bloques de lunes a domingo para comenzar la nueva semana.
+      </p>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button type="button" onclick="window.closeResetWeekConfirm()" class="py-3 rounded-full text-xs font-bold glass-sub text-white hover:bg-white/15 transition">Cancelar</button>
+        <button type="button" onclick="window.confirmResetWeek()" class="py-3 rounded-full text-xs font-extrabold accent-bg text-white accent-shadow transition">Sí, reiniciar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Week Completion Celebration Modal -->
+  <div id="week-celebration" class="fixed inset-0 z-[110] hidden items-center justify-center bg-black/75 backdrop-blur-xl px-5" role="dialog" aria-modal="true" onclick="if (event.target === this) window.closeWeekCelebration()">
+    <div class="relative w-full max-w-sm glass-card rounded-[32px] p-6 text-center space-y-4 celebrate-pop overflow-hidden">
+      <div class="celebrate-glow"></div>
+      <div class="relative w-24 h-24 mx-auto">
+        <div id="celebration-burst" class="celebrate-burst" aria-hidden="true"></div>
+        <div class="relative w-24 h-24 rounded-full accent-bg text-white flex flex-col items-center justify-center shadow-lg">
+          <span id="celebration-count" class="text-4xl font-extrabold leading-none">1</span>
+        </div>
+      </div>
+      <div class="space-y-1.5 relative">
+        <h3 class="text-xl font-extrabold text-white tracking-tight">¡Semana completada!</h3>
+        <p class="text-sm font-bold accent-text"><span id="celebration-count-label">semana completada</span></p>
+        <p class="text-xs text-[#A1A1A6] leading-relaxed">Excelente constancia. Los registros semanales se reiniciaron para arrancar tu próximo ciclo de producción.</p>
+      </div>
+      <button type="button" onclick="window.closeWeekCelebration()" class="relative w-full py-3.5 rounded-full text-sm font-extrabold accent-bg text-white active:scale-95 transition">¡Vamos!</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getAnalytics, logEvent } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    // Configuración de Firebase para SlaxTracker
+    const firebaseConfig = {
+      apiKey: "AIzaSyDZLyfzTBS3suVK6gtYkN6ls8-zzpmZUQY",
+      authDomain: "slaxtracker.firebaseapp.com",
+      projectId: "slaxtracker",
+      storageBucket: "slaxtracker.firebasestorage.app",
+      messagingSenderId: "566383871185",
+      appId: "1:566383871185:web:942f0dfd19de0ee3d831f0",
+      measurementId: "G-WL1E788QD0"
+    };
+
+    // Inicializar Firebase App, Analytics (solo HTTP/HTTPS) y Cloud Firestore
+    const app = initializeApp(firebaseConfig);
+    let analytics = null;
+    if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+      try {
+        analytics = getAnalytics(app);
+      } catch (err) {
+        console.warn("Firebase Analytics no disponible en este entorno:", err);
+      }
+    }
+
+    let db = null;
+    let stateDocRef = null;
+    try {
+      db = getFirestore(app);
+      stateDocRef = doc(db, "slaxtracker", "studio_state");
+    } catch (err) {
+      console.warn("No se pudo inicializar Cloud Firestore:", err);
+    }
+
+    const STORAGE_KEY = "slax_tracker_studio_v1";
+    const BLOCK_SEC = 30 * 60;      // 30-minute work block
+    const BREAK_SEC = 5 * 60;       // 5-minute active break
+    const DAY_GOAL_SEC = 6 * 3600;  // 6 hours daily (12 blocks)
+    const WEEK_GOAL_HOURS = 36;     // Mon-Sat × 6h
+    const CLIENT_ID = `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+
+    const DAYS = [
+      { key: "mon", short: "Lun", full: "Lunes", dayNum: "DÍA 1", jsDay: 1 },
+      { key: "tue", short: "Mar", full: "Martes", dayNum: "DÍA 2", jsDay: 2 },
+      { key: "wed", short: "Mié", full: "Miércoles", dayNum: "DÍA 3", jsDay: 3 },
+      { key: "thu", short: "Jue", full: "Jueves", dayNum: "DÍA 4", jsDay: 4 },
+      { key: "fri", short: "Vie", full: "Viernes", dayNum: "DÍA 5", jsDay: 5 },
+      { key: "sat", short: "Sáb", full: "Sábado", dayNum: "DÍA 6", jsDay: 6 },
+      { key: "sun", short: "Dom", full: "Domingo", dayNum: "DÍA 7", jsDay: 0 }
+    ];
+
+    const PHASES = [
+      { id: 0, num: 1, title: "Ideación", hint: "Concepto y ángulo creativo" },
+      { id: 1, num: 2, title: "Estructuración, guion y planeación de subida", hint: "Guion, SEO y miniatura" },
+      { id: 2, num: 3, title: "Voz en off", hint: "Grabación y limpieza" },
+      { id: 3, num: 4, title: "SFX y música", hint: "Diseño sonoro y stems" },
+      { id: 4, num: 5, title: "Animatic", hint: "Tiempos y cámara" },
+      { id: 5, num: 6, title: "Animación y blender", hint: "Animación y acabado" }
+    ];
+
+    const BREAK_TIPS = [
+      "Estira muñecas, dedos y antebrazos durante 30 segundos (clave para animación y teclado).",
+      "Aplica la regla 20-20-20: mira un objeto lejano durante 20 segundos para descansar la vista.",
+      "Ponte de pie, relaja los hombros, respira profundo y toma un vaso de agua."
+    ];
+
+    function getTodayKey() {
+      const js = new Date().getDay();
+      return (DAYS.find(d => d.jsDay === js) || DAYS[0]).key;
+    }
+
+    function createEmptyDays() {
+      const obj = {};
+      DAYS.forEach(d => { obj[d.key] = { entries: [] }; });
+      return obj;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function normalizeDays(rawDays) {
+      const days = { ...createEmptyDays(), ...(rawDays && typeof rawDays === "object" ? rawDays : {}) };
+      DAYS.forEach(d => {
+        if (!days[d.key] || !Array.isArray(days[d.key].entries)) {
+          days[d.key] = { entries: [] };
+        }
+      });
+      return days;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          activeTab: parsed.activeTab === "progress" ? "progress" : "work",
+          projectTitle: typeof parsed.projectTitle === "string" ? parsed.projectTitle : "¿Cuál es el crimen más inocente?",
+          activePhaseIdx: Number.isInteger(parsed.activePhaseIdx) ? parsed.activePhaseIdx : 3,
+          selectedDayKey: parsed.selectedDayKey || getTodayKey(),
+          completedWeeks: Number(parsed.completedWeeks) || 0,
+          muted: Boolean(parsed.muted),
+          // Timer epoch persistence
+          status: ["idle", "running", "paused", "break", "break_paused"].includes(parsed.status) ? parsed.status : "idle",
+          timerEndMs: typeof parsed.timerEndMs === "number" ? parsed.timerEndMs : null,
+          remainingWhenPausedSec: typeof parsed.remainingWhenPausedSec === "number" ? parsed.remainingWhenPausedSec : BLOCK_SEC,
+          currentNote: typeof parsed.currentNote === "string" ? parsed.currentNote : "",
+          updatedAt: typeof parsed.updatedAt === "number" ? parsed.updatedAt : 0,
+          days: normalizeDays(parsed.days)
+        };
+      } catch (_) {
+        return {
+          activeTab: "work",
+          projectTitle: "¿Cuál es el crimen más inocente?",
+          activePhaseIdx: 3,
+          selectedDayKey: getTodayKey(),
+          completedWeeks: 0,
+          muted: false,
+          status: "idle",
+          timerEndMs: null,
+          remainingWhenPausedSec: BLOCK_SEC,
+          currentNote: "",
+          updatedAt: 0,
+          days: createEmptyDays()
+        };
+      }
+    }
+
+    const state = loadState();
+    let syncStatus = { mode: "connecting", message: "Conectando con Firebase..." };
+    let cloudSyncDebounce = null;
+    let hasInitialRemoteSync = false;
+
+    function updateSyncDot(mode, message) {
+      syncStatus = { mode, message };
+      const dot = document.getElementById("sync-status-dot");
+      if (!dot) return;
+      const colorClass = mode === "synced"
+        ? "bg-[#30D158]"
+        : mode === "error"
+          ? "bg-amber-400"
+          : "bg-[#6E7BFF]";
+      dot.className = `w-2.5 h-2.5 rounded-full ${colorClass} shrink-0 transition-colors cursor-pointer ring-2 ring-white/10 hover:scale-125`;
+      dot.title = message;
+    }
+
+    function saveLocalOnly() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function buildCloudPayload() {
+      return {
+        projectTitle: state.projectTitle,
+        activePhaseIdx: state.activePhaseIdx,
+        completedWeeks: state.completedWeeks,
+        muted: state.muted,
+        status: state.status,
+        timerEndMs: state.timerEndMs,
+        remainingWhenPausedSec: state.remainingWhenPausedSec,
+        currentNote: state.currentNote,
+        days: state.days,
+        updatedAt: state.updatedAt || Date.now(),
+        sourceClientId: CLIENT_ID
+      };
+    }
+
+    async function pushToCloud() {
+      if (!stateDocRef) {
+        updateSyncDot("error", "Solo guardado local · Firestore no disponible");
+        return;
+      }
+      try {
+        await setDoc(stateDocRef, buildCloudPayload(), { merge: true });
+        updateSyncDot("synced", "Sincronizado en tiempo real con Firebase (slaxtracker)");
+      } catch (err) {
+        console.warn("Error al guardar en Cloud Firestore (los datos siguen en localStorage):", err);
+        const isPerm = err && (err.code === "permission-denied" || err.code === "unauthenticated");
+        updateSyncDot(
+          "error",
+          isPerm
+            ? "Solo guardado local · Revisa las reglas o activa Cloud Firestore en tu consola"
+            : "Solo guardado local · Sin conexión con Firebase por ahora"
+        );
+      }
+    }
+
+    function save(syncCloud = true, immediate = true) {
+      if (syncCloud) {
+        state.updatedAt = Date.now();
+      }
+      saveLocalOnly();
+      if (!syncCloud) return;
+
+      if (cloudSyncDebounce) {
+        clearTimeout(cloudSyncDebounce);
+        cloudSyncDebounce = null;
+      }
+      if (immediate) {
+        pushToCloud();
+      } else {
+        cloudSyncDebounce = setTimeout(() => {
+          pushToCloud();
+          cloudSyncDebounce = null;
+        }, 600);
+      }
+    }
+
+    function trackEvent(eventName, params = {}) {
+      if (!analytics) return;
+      try {
+        logEvent(analytics, eventName, params);
+      } catch (_) {}
+    }
+
+    function applyRemoteState(remote) {
+      if (!remote || typeof remote !== "object") return;
+      if (typeof remote.projectTitle === "string") state.projectTitle = remote.projectTitle;
+      if (Number.isInteger(remote.activePhaseIdx) && remote.activePhaseIdx >= 0 && remote.activePhaseIdx < PHASES.length) {
+        state.activePhaseIdx = remote.activePhaseIdx;
+      }
+      if (typeof remote.completedWeeks === "number") state.completedWeeks = remote.completedWeeks;
+      if (typeof remote.muted === "boolean") state.muted = remote.muted;
+      if (["idle", "running", "paused", "break", "break_paused"].includes(remote.status)) {
+        state.status = remote.status;
+      }
+      if (remote.timerEndMs === null || typeof remote.timerEndMs === "number") {
+        state.timerEndMs = remote.timerEndMs;
+      }
+      if (typeof remote.remainingWhenPausedSec === "number") {
+        state.remainingWhenPausedSec = remote.remainingWhenPausedSec;
+      }
+      if (typeof remote.currentNote === "string") state.currentNote = remote.currentNote;
+      if (remote.days && typeof remote.days === "object") state.days = normalizeDays(remote.days);
+      if (typeof remote.updatedAt === "number") state.updatedAt = remote.updatedAt;
+
+      saveLocalOnly();
+      renderAll();
+
+      // Mantener sincronizados los campos de texto si no están enfocados
+      const titleInput = document.getElementById("project-title-input");
+      if (titleInput && document.activeElement !== titleInput) {
+        titleInput.value = state.projectTitle;
+      }
+      const noteInput = document.getElementById("block-note-input");
+      if (noteInput && document.activeElement !== noteInput) {
+        noteInput.value = state.currentNote;
+      }
+    }
+
+    // Build SVG radial ticks (main dial & break dial)
+    function buildTicks(svgEl, count, cx, cy, r1, r2) {
+      const els = [];
+      for (let i = 0; i < count; i++) {
+        const rad = ((i / count) * 360 * Math.PI) / 180;
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", (cx + r1 * Math.cos(rad)).toFixed(2));
+        line.setAttribute("y1", (cy + r1 * Math.sin(rad)).toFixed(2));
+        line.setAttribute("x2", (cx + r2 * Math.cos(rad)).toFixed(2));
+        line.setAttribute("y2", (cy + r2 * Math.sin(rad)).toFixed(2));
+        line.setAttribute("stroke-width", i % 5 === 0 ? "3.4" : "2.3");
+        line.setAttribute("stroke-linecap", "round");
+        svgEl.appendChild(line);
+        els.push(line);
+      }
+      return els;
+    }
+
+    const mainTicks = buildTicks(document.getElementById("tick-svg"), 60, 130, 130, 102, 120);
+    const breakTicks = buildTicks(document.getElementById("break-tick-svg"), 30, 90, 90, 68, 82);
+
+    // Gentle Web Audio chime (no external audio URLs)
+    function playChime(isBreakEnd = false) {
+      if (state.muted) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        const freqs = isBreakEnd ? [523.25, 659.25] : [659.25, 783.99, 1046.5];
+        freqs.forEach((f, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, now + idx * 0.14);
+          gain.gain.setValueAtTime(0.0001, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.11, now + idx * 0.14 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.45);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.48);
+        });
+      } catch (_) {}
+    }
+
+    // Toast helper
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById("toast-container");
+      const txt = document.getElementById("toast-msg");
+      if (!box || !txt) return;
+      txt.textContent = msg;
+      box.classList.remove("opacity-0", "-translate-y-2");
+      box.classList.add("opacity-100", "translate-y-0");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add("opacity-0", "-translate-y-2");
+        box.classList.remove("opacity-100", "translate-y-0");
+      }, 2800);
+    }
+
+    const fmtMMSS = (s) => {
+      const v = Math.max(0, Math.ceil(s));
+      return `${String(Math.floor(v / 60)).padStart(2, "0")}:${String(v % 60).padStart(2, "0")}`;
+    };
+
+    const fmtHMS = (s) => {
+      const v = Math.max(0, Math.floor(s));
+      const h = String(Math.floor(v / 3600)).padStart(2, "0");
+      const m = String(Math.floor((v % 3600) / 60)).padStart(2, "0");
+      const r = String(v % 60).padStart(2, "0");
+      return `${h}:${m}:${r}`;
+    };
+
+    function getRemainingSec() {
+      if (state.status === "running" || state.status === "break") {
+        return Math.max(0, ((state.timerEndMs || Date.now()) - Date.now()) / 1000);
+      }
+      return Math.max(0, state.remainingWhenPausedSec);
+    }
+
+    function saveEntry(dayKey, phaseIdx, noteText, timestampMs = Date.now()) {
+      const phase = PHASES[phaseIdx] || PHASES[0];
+      const stamp = new Date(timestampMs).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
+      const entry = {
+        id: `${timestampMs}_${Math.random().toString(36).slice(2, 7)}`,
+        phaseIdx: phase.id,
+        phaseTitle: `${phase.num}. ${phase.title}`,
+        note: (noteText || "").trim(),
+        minutes: 30,
+        time: stamp,
+        createdAt: timestampMs
+      };
+      state.days[dayKey].entries.unshift(entry);
+      return entry;
+    }
+
+    // Compute weekly totals & carryover (Mon-Sat 6h deficit)
+    function computeStats() {
+      const todayKey = getTodayKey();
+      const todayEntries = state.days[todayKey].entries;
+      const todaySavedSec = todayEntries.reduce((acc, e) => acc + (e.minutes || 30) * 60, 0);
+      let activeBlockElapsed = 0;
+      if (state.status === "running" || state.status === "paused") {
+        activeBlockElapsed = Math.max(0, BLOCK_SEC - getRemainingSec());
+      }
+      const todayLiveSec = todaySavedSec + activeBlockElapsed;
+
+      let totalBlocksWeek = 0;
+      let daysMeetingGoal = 0;
+      let carryoverHours = 0;
+      const phaseHours = Array(PHASES.length).fill(0);
+
+      const todayJs = new Date().getDay();
+      const todayIdx = DAYS.findIndex(d => d.jsDay === todayJs);
+
+      DAYS.forEach((d, idx) => {
+        const entries = state.days[d.key].entries;
+        const hrs = entries.reduce((acc, e) => acc + (e.minutes || 30) / 60, 0);
+        totalBlocksWeek += entries.length;
+        if (hrs >= 6 && d.key !== "sun") daysMeetingGoal++;
+        if (d.key !== "sun" && idx <= (todayIdx === 6 ? 5 : todayIdx)) {
+          carryoverHours += Math.max(0, 6 - hrs);
+        }
+        entries.forEach(e => {
+          if (typeof phaseHours[e.phaseIdx] === "number") phaseHours[e.phaseIdx] += (e.minutes || 30) / 60;
+        });
+      });
+
+      return {
+        todayKey,
+        todayEntries,
+        todaySavedSec,
+        todayLiveSec,
+        totalBlocksWeek,
+        weeklyHours: totalBlocksWeek * 0.5,
+        daysMeetingGoal,
+        carryoverHours,
+        phaseHours
+      };
+    }
+
+    // Check epoch-based timer completion (resilient across tab close / lock)
+    function checkTimerTransitions() {
+      const now = Date.now();
+      if (state.status === "running" && state.timerEndMs && now >= state.timerEndMs) {
+        const finishedAt = state.timerEndMs;
+        saveEntry(getTodayKey(), state.activePhaseIdx, state.currentNote, finishedAt);
+        trackEvent("slax_block_completed", { phase_num: state.activePhaseIdx + 1, source: "timer" });
+        state.currentNote = "";
+        const noteInput = document.getElementById("block-note-input");
+        if (noteInput) noteInput.value = "";
+        state.status = "break";
+        state.timerEndMs = now + BREAK_SEC * 1000;
+        state.remainingWhenPausedSec = BREAK_SEC;
+        save(true, true);
+        playChime(false);
+        showToast("Bloque de 30 min guardado · Inicia pausa activa");
+        renderAll();
+      } else if (state.status === "break" && state.timerEndMs && now >= state.timerEndMs) {
+        state.status = "idle";
+        state.timerEndMs = null;
+        state.remainingWhenPausedSec = BLOCK_SEC;
+        save(true, true);
+        playChime(true);
+        showToast("Pausa activa terminada · Listo para el siguiente bloque");
+        renderAll();
+      }
+    }
+
+    // Sliding pill helper
+    const pillMemory = {};
+    function syncPillThumb(trackId, thumbId, activeBtn, isCenteredY = false) {
+      const track = document.getElementById(trackId);
+      const thumb = document.getElementById(thumbId);
+      if (!track || !thumb || !activeBtn) return;
+      const targetX = activeBtn.offsetLeft;
+      const targetW = activeBtn.offsetWidth;
+      if (!targetW) return;
+      const yPrefix = isCenteredY ? "translateY(-50%) " : "";
+      if (!pillMemory[thumbId]) {
+        thumb.style.transition = "none";
+        thumb.style.width = `${targetW}px`;
+        thumb.style.transform = `${yPrefix}translateX(${targetX}px)`;
+        void thumb.offsetWidth;
+        thumb.style.transition = "";
+      } else {
+        thumb.style.width = `${targetW}px`;
+        thumb.style.transform = `${yPrefix}translateX(${targetX}px)`;
+      }
+      pillMemory[thumbId] = { x: targetX, w: targetW };
+    }
+
+    function renderDialAndStatus() {
+      const stats = computeStats();
+      const rem = getRemainingSec();
+      const isBreak = state.status === "break" || state.status === "break_paused";
+      const total = isBreak ? BREAK_SEC : BLOCK_SEC;
+      const activeCount = Math.ceil((rem / total) * 60);
+
+      mainTicks.forEach((el, i) => {
+        if (i < activeCount) {
+          el.setAttribute("stroke", isBreak ? "#30D158" : "#6E7BFF");
+        } else {
+          el.setAttribute("stroke", "rgba(255,255,255,0.12)");
+        }
+      });
+
+      const formatted = fmtMMSS(rem);
+      document.getElementById("dial-countdown").textContent = formatted;
+      document.getElementById("dial-phase").textContent = `${PHASES[state.activePhaseIdx].num}. ${PHASES[state.activePhaseIdx].title}`;
+      document.getElementById("dial-daily-total").textContent = `${fmtHMS(stats.todayLiveSec)} / 06:00:00`;
+
+      const blockNum = Math.min(12, stats.todayEntries.length + 1);
+      document.getElementById("block-badge").textContent = `BLOQUE ${blockNum} / 12 · 30 MIN`;
+
+      const statusMap = {
+        idle: { text: "Listo", dot: "bg-[#A1A1A6]" },
+        running: { text: "En curso", dot: "bg-[#6E7BFF] animate-pulse" },
+        paused: { text: "En pausa", dot: "bg-amber-400" },
+        break: { text: "Pausa activa", dot: "bg-[#30D158] animate-pulse" },
+        break_paused: { text: "Pausa activa", dot: "bg-[#30D158]" }
+      };
+      const st = statusMap[state.status] || statusMap.idle;
+      document.getElementById("status-text").textContent = st.text;
+      document.getElementById("status-dot").className = `w-1.5 h-1.5 rounded-full ${st.dot}`;
+
+      const isRunning = state.status === "running";
+      document.getElementById("icon-play").classList.toggle("hidden", isRunning);
+      document.getElementById("icon-pause").classList.toggle("hidden", !isRunning);
+
+      const todayHours = stats.todaySavedSec / 3600;
+      document.getElementById("daily-goal-label").textContent = `${todayHours.toFixed(1)} / 6.0 h · ${stats.todayEntries.length}/12 bloques`;
+      document.getElementById("daily-goal-bar").style.width = `${Math.min(100, (todayHours / 6) * 100)}%`;
+      document.getElementById("work-carryover-label").textContent = `${stats.carryoverHours.toFixed(1)} h`;
+
+      // Update document.title with live countdown
+      if (state.status === "running") document.title = `${formatted} · SlaxTracker`;
+      else if (state.status === "break") document.title = `${formatted} Pausa · SlaxTracker`;
+      else document.title = "SlaxTracker · Estudio de Animación";
+
+      // Active break modal
+      const breakModal = document.getElementById("break-modal");
+      if (isBreak) {
+        breakModal.classList.remove("hidden");
+        breakModal.classList.add("flex");
+        document.getElementById("break-countdown").textContent = formatted;
+        const bActive = Math.ceil((rem / BREAK_SEC) * 30);
+        breakTicks.forEach((el, i) => el.setAttribute("stroke", i < bActive ? "#30D158" : "rgba(255,255,255,0.12)"));
+        const tipIdx = stats.todayEntries.length % BREAK_TIPS.length;
+        document.getElementById("break-tip").textContent = BREAK_TIPS[tipIdx];
+        const sel = document.getElementById("break-next-phase");
+        if (!sel.options.length) {
+          sel.innerHTML = PHASES.map(p => `<option value="${p.id}">${p.num}. ${p.title}</option>`).join("");
+          sel.value = String((state.activePhaseIdx + 1) % PHASES.length);
+        }
+      } else {
+        breakModal.classList.add("hidden");
+        breakModal.classList.remove("flex");
+      }
+    }
+
+    function renderWorkView() {
+      const stats = computeStats();
+      const titleInput = document.getElementById("project-title-input");
+      if (titleInput && document.activeElement !== titleInput) {
+        titleInput.value = state.projectTitle;
+      }
+      document.getElementById("pipeline-blocks-badge").textContent = `${stats.totalBlocksWeek} bloques semana`;
+
+      // Step pills 1..6
+      const stepTrack = document.getElementById("step-pills-track");
+      stepTrack.querySelectorAll("button").forEach(b => b.remove());
+      PHASES.forEach(p => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.stepIdx = String(p.id);
+        btn.className = `relative z-10 h-7 w-7 rounded-full text-xs font-bold transition-colors flex items-center justify-center ${p.id === state.activePhaseIdx ? "text-white" : "glass-sub text-[#A1A1A6] hover:text-white"}`;
+        btn.textContent = String(p.num);
+        btn.onclick = () => { state.activePhaseIdx = p.id; save(true, true); renderAll(); };
+        stepTrack.appendChild(btn);
+      });
+      requestAnimationFrame(() => syncPillThumb("step-pills-track", "step-pill-thumb", stepTrack.querySelector(`[data-step-idx="${state.activePhaseIdx}"]`), true));
+
+      // 2x3 Phase Cards Grid
+      const grid = document.getElementById("phases-grid");
+      grid.innerHTML = PHASES.map(p => {
+        const isActive = p.id === state.activePhaseIdx;
+        const hrs = stats.phaseHours[p.id];
+        return `
+          <button type="button" onclick="window.selectPhase(${p.id})"
+            class="text-left rounded-2xl p-3.5 transition-all active:scale-[0.98] ${isActive ? "accent-soft-bg border accent-border" : "glass-sub border border-white/10 hover:border-white/20"}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider ${isActive ? "accent-text" : "text-[#A1A1A6]"}">Fase ${p.num}</span>
+              <span class="text-[10px] font-bold tabular-nums px-2 py-0.5 rounded-full bg-black/35 text-white/85">${hrs.toFixed(1)} h</span>
+            </div>
+            <div class="text-xs font-extrabold text-white mt-1 leading-snug">${p.title}</div>
+            <div class="text-[10px] text-[#A1A1A6] mt-0.5">${p.hint}</div>
+          </button>
+        `;
+      }).join("");
+
+      // Today logs
+      const badge = document.getElementById("today-logs-badge");
+      badge.textContent = `${stats.todayEntries.length} bloques · ${(stats.todaySavedSec / 3600).toFixed(1)} h`;
+      renderLogRows(document.getElementById("today-logs-list"), stats.todayKey, stats.todayEntries);
+    }
+
+    function renderLogRows(container, dayKey, entries) {
+      if (!entries.length) {
+        container.innerHTML = `<div class="glass-sub rounded-2xl p-4 text-center text-xs text-[#A1A1A6]">Aún no hay bloques de 30 min registrados.</div>`;
+        return;
+      }
+      container.innerHTML = entries.map(e => `
+        <div class="glass-sub rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full accent-soft-bg accent-text border accent-border">${escapeHtml(e.phaseTitle)}</span>
+              <span class="text-[11px] font-semibold text-[#A1A1A6] tabular-nums">${escapeHtml(e.time)} · +${Number(e.minutes) || 30} min</span>
+            </div>
+            ${e.note ? `<p class="text-xs text-white/90 mt-1 truncate">${escapeHtml(e.note)}</p>` : ""}
+          </div>
+          <button type="button" onclick="window.deleteEntry('${escapeHtml(dayKey)}', '${escapeHtml(e.id)}')"
+            class="text-[11px] font-bold text-[#A1A1A6] hover:text-[#FF453A] px-2.5 py-1 rounded-full hover:bg-[#FF453A]/10 transition shrink-0">
+            Borrar
+          </button>
+        </div>
+      `).join("");
+    }
+
+    function renderProgressView() {
+      const stats = computeStats();
+      document.getElementById("weekly-hours-text").textContent = `${stats.weeklyHours.toFixed(1)} / ${WEEK_GOAL_HOURS}.0 h`;
+      document.getElementById("weekly-hours-bar").style.width = `${Math.min(100, (stats.weeklyHours / WEEK_GOAL_HOURS) * 100)}%`;
+      document.getElementById("carryover-badge").textContent = `Pendiente para domingo: ${stats.carryoverHours.toFixed(1)} h`;
+      document.getElementById("stat-days-met").textContent = `${stats.daysMeetingGoal} / 6`;
+      document.getElementById("stat-total-blocks").textContent = String(stats.totalBlocksWeek);
+      document.getElementById("stat-carryover-num").textContent = `${stats.carryoverHours.toFixed(1)} h`;
+
+      document.getElementById("completed-weeks-num").textContent = String(state.completedWeeks);
+      document.getElementById("completed-weeks-label").textContent = state.completedWeeks === 1 ? "semana" : "semanas";
+
+      // 7-day strip
+      const strip = document.getElementById("day-pills");
+      strip.querySelectorAll("button").forEach(b => b.remove());
+      DAYS.forEach(d => {
+        const isSelected = d.key === state.selectedDayKey;
+        const hasLogs = state.days[d.key].entries.length > 0;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.dayKey = d.key;
+        btn.className = `relative z-10 py-2 px-1 rounded-full flex flex-col items-center justify-center transition-colors ${isSelected ? "text-white font-extrabold" : "text-[#A1A1A6] hover:text-white font-semibold"}`;
+        btn.innerHTML = `<span class="text-xs leading-none">${d.short}</span><span class="w-1.5 h-1.5 rounded-full mt-1.5 ${isSelected ? "bg-white/85" : hasLogs ? "accent-bg" : "bg-transparent"}"></span>`;
+        btn.onclick = () => { state.selectedDayKey = d.key; save(false); renderProgressView(); };
+        strip.appendChild(btn);
+      });
+      requestAnimationFrame(() => syncPillThumb("day-pills", "day-pill-thumb", strip.querySelector(`[data-day-key="${state.selectedDayKey}"]`), false));
+
+      // Selected day details
+      const selObj = DAYS.find(d => d.key === state.selectedDayKey) || DAYS[0];
+      const selEntries = state.days[selObj.key].entries;
+      const selHours = selEntries.reduce((acc, e) => acc + (e.minutes || 30) / 60, 0);
+      document.getElementById("sel-day-badge").textContent = selObj.dayNum;
+      document.getElementById("sel-day-title").textContent = selObj.full;
+      document.getElementById("sel-day-hours").textContent = `${selHours.toFixed(1)} / 6.0 h`;
+      document.getElementById("sel-day-bar").style.width = `${Math.min(100, (selHours / 6) * 100)}%`;
+      renderLogRows(document.getElementById("sel-day-logs"), selObj.key, selEntries);
+
+      // Phase breakdown bars
+      const maxPhaseH = Math.max(1, ...stats.phaseHours);
+      document.getElementById("phase-breakdown-list").innerHTML = PHASES.map(p => {
+        const hrs = stats.phaseHours[p.id];
+        const pct = Math.round((hrs / maxPhaseH) * 100);
+        return `
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-semibold gap-2">
+              <span class="text-white/90 truncate">${p.num}. ${p.title}</span>
+              <span class="accent-text font-bold tabular-nums shrink-0">${hrs.toFixed(1)} h</span>
+            </div>
+            <div class="w-full h-2 bg-black/50 rounded-full overflow-hidden border border-white/10">
+              <div class="h-full bg-[#6E7BFF] rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderHeaderAndTabs() {
+      const isWork = state.activeTab === "work";
+      document.getElementById("view-work").classList.toggle("hidden", !isWork);
+      document.getElementById("view-progress").classList.toggle("hidden", isWork);
+
+      const deskInd = document.getElementById("desktop-nav-indicator");
+      const mobInd = document.getElementById("mobile-nav-indicator");
+      if (deskInd) deskInd.style.transform = isWork ? "translateX(0%)" : "translateX(100%)";
+      if (mobInd) mobInd.style.transform = isWork ? "translateX(0%)" : "translateX(100%)";
+
+      document.getElementById("desk-tab-work").className = `relative z-10 h-full rounded-full text-xs transition-colors flex items-center justify-center gap-1.5 ${isWork ? "font-bold text-white" : "font-semibold text-[#A1A1A6] hover:text-white"}`;
+      document.getElementById("desk-tab-progress").className = `relative z-10 h-full rounded-full text-xs transition-colors flex items-center justify-center gap-1.5 ${!isWork ? "font-bold text-white" : "font-semibold text-[#A1A1A6] hover:text-white"}`;
+
+      document.getElementById("mob-tab-work").className = `relative z-10 flex flex-col items-center justify-center gap-0.5 py-2 rounded-full transition ${isWork ? "accent-text" : "text-[#A1A1A6]"}`;
+      document.getElementById("mob-tab-progress").className = `relative z-10 flex flex-col items-center justify-center gap-0.5 py-2 rounded-full transition ${!isWork ? "accent-text" : "text-[#A1A1A6]"}`;
+
+      document.getElementById("icon-sound-on").classList.toggle("hidden", state.muted);
+      document.getElementById("icon-sound-off").classList.toggle("hidden", !state.muted);
+
+      const todayObj = DAYS.find(d => d.key === getTodayKey());
+      const dStr = new Date().toLocaleDateString("es-CO", { day: "2-digit", month: "short" });
+      document.getElementById("today-date-text").textContent = `${todayObj.short} · ${dStr}`;
+    }
+
+    function renderAll() {
+      renderHeaderAndTabs();
+      renderDialAndStatus();
+      if (state.activeTab === "work") renderWorkView();
+      else renderProgressView();
+    }
+
+    // Global actions
+    window.showSyncStatus = () => showToast(syncStatus.message);
+
+    window.switchTab = (tab) => {
+      state.activeTab = tab;
+      save(false);
+      const el = document.getElementById(tab === "work" ? "view-work" : "view-progress");
+      el.classList.remove("view-enter");
+      void el.offsetWidth;
+      el.classList.add("view-enter");
+      renderAll();
+    };
+
+    window.selectPhase = (idx) => {
+      state.activePhaseIdx = idx;
+      save(true, true);
+      renderAll();
+    };
+
+    window.toggleTimer = () => {
+      if (state.status === "break" || state.status === "break_paused") return;
+      if (state.status === "running") {
+        state.remainingWhenPausedSec = getRemainingSec();
+        state.timerEndMs = null;
+        state.status = "paused";
+      } else {
+        state.timerEndMs = Date.now() + getRemainingSec() * 1000;
+        state.status = "running";
+      }
+      save(true, true);
+      renderDialAndStatus();
+    };
+
+    window.resetCurrentBlock = () => {
+      state.status = "idle";
+      state.timerEndMs = null;
+      state.remainingWhenPausedSec = BLOCK_SEC;
+      save(true, true);
+      renderDialAndStatus();
+      showToast("Bloque reiniciado a 30:00");
+    };
+
+    window.quickCompleteBlock = () => {
+      saveEntry(getTodayKey(), state.activePhaseIdx, state.currentNote, Date.now());
+      trackEvent("slax_block_completed", { phase_num: state.activePhaseIdx + 1, source: "quick_complete" });
+      state.currentNote = "";
+      const noteInput = document.getElementById("block-note-input");
+      if (noteInput) noteInput.value = "";
+      state.status = "break";
+      state.timerEndMs = Date.now() + BREAK_SEC * 1000;
+      state.remainingWhenPausedSec = BREAK_SEC;
+      save(true, true);
+      playChime(false);
+      showToast("Bloque de 30 min registrado · Pausa activa");
+      renderAll();
+    };
+
+    window.continueAfterBreak = () => {
+      const sel = document.getElementById("break-next-phase");
+      if (sel) state.activePhaseIdx = Number(sel.value) || 0;
+      state.status = "running";
+      state.timerEndMs = Date.now() + BLOCK_SEC * 1000;
+      state.remainingWhenPausedSec = BLOCK_SEC;
+      save(true, true);
+      renderAll();
+    };
+
+    window.dismissBreakToReady = () => {
+      const sel = document.getElementById("break-next-phase");
+      if (sel) state.activePhaseIdx = Number(sel.value) || 0;
+      state.status = "idle";
+      state.timerEndMs = null;
+      state.remainingWhenPausedSec = BLOCK_SEC;
+      save(true, true);
+      renderAll();
+    };
+
+    window.deleteEntry = (dayKey, entryId) => {
+      state.days[dayKey].entries = state.days[dayKey].entries.filter(e => e.id !== entryId);
+      save(true, true);
+      renderAll();
+      showToast("Registro eliminado");
+    };
+
+    window.addManualBlockToSelectedDay = () => {
+      saveEntry(state.selectedDayKey, state.activePhaseIdx, "Registro manual", Date.now());
+      trackEvent("slax_block_completed", { phase_num: state.activePhaseIdx + 1, source: "manual" });
+      save(true, true);
+      renderAll();
+      showToast("+30 min añadidos al día seleccionado");
+    };
+
+    window.toggleMute = () => {
+      state.muted = !state.muted;
+      save(true, true);
+      renderHeaderAndTabs();
+      showToast(state.muted ? "Sonido silenciado" : "Sonido activado");
+    };
+
+    window.toggleFullscreen = async () => {
+      const lbl = document.getElementById("fs-label");
+      try {
+        if (!document.fullscreenElement) {
+          await document.documentElement.requestFullscreen();
+          if (lbl) lbl.textContent = "Salir";
+        } else {
+          await document.exitFullscreen();
+          if (lbl) lbl.textContent = "Pantalla completa";
+        }
+      } catch (_) {
+        document.body.classList.toggle("pseudo-fullscreen");
+        if (lbl) lbl.textContent = document.body.classList.contains("pseudo-fullscreen") ? "Salir" : "Pantalla completa";
+      }
+    };
+
+    window.openResetWeekConfirm = () => {
+      const m = document.getElementById("confirm-reset-modal");
+      m.classList.remove("hidden"); m.classList.add("flex");
+    };
+    window.closeResetWeekConfirm = () => {
+      const m = document.getElementById("confirm-reset-modal");
+      m.classList.add("hidden"); m.classList.remove("flex");
+    };
+    window.confirmResetWeek = () => {
+      window.closeResetWeekConfirm();
+      state.completedWeeks += 1;
+      trackEvent("slax_week_completed", { completed_weeks: state.completedWeeks });
+      state.days = createEmptyDays();
+      state.status = "idle";
+      state.timerEndMs = null;
+      state.remainingWhenPausedSec = BLOCK_SEC;
+      save(true, true);
+      renderAll();
+      const modal = document.getElementById("week-celebration");
+      document.getElementById("celebration-count").textContent = String(state.completedWeeks);
+      document.getElementById("celebration-count-label").textContent = state.completedWeeks === 1 ? "semana completada" : "semanas completadas";
+      document.getElementById("celebration-burst").innerHTML = Array.from({ length: 14 }, (_, i) => {
+        const angle = (i / 14) * Math.PI * 2;
+        const dist = 70 + (i % 3) * 22;
+        return `<span style="--dx:${Math.cos(angle) * dist}px;--dy:${Math.sin(angle) * dist}px;animation-delay:${(i % 4) * 40}ms"></span>`;
+      }).join("");
+      modal.classList.remove("hidden"); modal.classList.add("flex");
+    };
+    window.closeWeekCelebration = () => {
+      const m = document.getElementById("week-celebration");
+      m.classList.add("hidden"); m.classList.remove("flex");
+    };
+
+    // Input bindings (debounced cloud writes to avoid unnecessary quota usage)
+    document.getElementById("project-title-input").addEventListener("input", (e) => {
+      state.projectTitle = e.target.value;
+      save(true, false);
+    });
+    const noteEl = document.getElementById("block-note-input");
+    noteEl.value = state.currentNote;
+    noteEl.addEventListener("input", (e) => {
+      state.currentNote = e.target.value;
+      save(true, false);
+    });
+
+    // Desktop Spacebar shortcut
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) {
+        e.preventDefault();
+        window.toggleTimer();
+      }
+    });
+
+    // Background resilience listeners
+    ["visibilitychange", "focus", "pageshow"].forEach(evt => {
+      window.addEventListener(evt, () => {
+        checkTimerTransitions();
+        renderDialAndStatus();
+      });
+    });
+
+    window.addEventListener("resize", () => {
+      if (state.activeTab === "work") {
+        syncPillThumb("step-pills-track", "step-pill-thumb", document.querySelector(`[data-step-idx="${state.activePhaseIdx}"]`), true);
+      } else {
+        syncPillThumb("day-pills", "day-pill-thumb", document.querySelector(`[data-day-key="${state.selectedDayKey}"]`), false);
+      }
+    });
+
+    // Exponer referencias útiles para depuración
+    window.slaxFirebase = {
+      app,
+      db,
+      analytics,
+      forceSync: () => pushToCloud(),
+      getStatus: () => ({ ...syncStatus })
+    };
+
+    // Start real-time Firestore subscription
+    if (stateDocRef) {
+      onSnapshot(
+        stateDocRef,
+        (docSnap) => {
+          if (docSnap.metadata.hasPendingWrites) return;
+          if (!docSnap.exists()) {
+            // Primera ejecución: subimos el estado actual local a Firestore
+            hasInitialRemoteSync = true;
+            state.updatedAt = state.updatedAt || Date.now();
+            saveLocalOnly();
+            pushToCloud();
+            return;
+          }
+          const remote = docSnap.data();
+          if (remote.sourceClientId === CLIENT_ID) {
+            updateSyncDot("synced", "Sincronizado en tiempo real con Firebase (slaxtracker)");
+            hasInitialRemoteSync = true;
+            return;
+          }
+          const remoteUpdatedAt = typeof remote.updatedAt === "number" ? remote.updatedAt : 0;
+          if (!hasInitialRemoteSync) {
+            hasInitialRemoteSync = true;
+            if (state.updatedAt > remoteUpdatedAt) {
+              pushToCloud();
+              return;
+            }
+          }
+          if (remoteUpdatedAt >= state.updatedAt) {
+            applyRemoteState(remote);
+          }
+          updateSyncDot("synced", "Sincronizado en tiempo real con Firebase (slaxtracker)");
+        },
+        (err) => {
+          console.warn("Error en la suscripción de Cloud Firestore:", err);
+          const isPerm = err && (err.code === "permission-denied" || err.code === "unauthenticated");
+          updateSyncDot(
+            "error",
+            isPerm
+              ? "Solo guardado local · Revisa las reglas o activa Cloud Firestore en tu consola"
+              : "Solo guardado local · Sin conexión con Firebase por ahora"
+          );
+        }
+      );
+    } else {
+      updateSyncDot("error", "Solo guardado local · Firestore no disponible");
+    }
+
+    // Start tick loop
+    checkTimerTransitions();
+    renderAll();
+    setInterval(() => {
+      checkTimerTransitions();
+      renderDialAndStatus();
+    }, 250);
+  </script>
+</body>
+</html>
