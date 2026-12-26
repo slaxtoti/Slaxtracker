@@ -261,7 +261,6 @@
       z-index: 0;
     }
 
-    /* Tuned to 220ms with smooth ease-out so rapid taps feel locked-in */
     .day-pill-thumb {
       position: absolute;
       top: 2px;
@@ -334,6 +333,27 @@
       100% { transform: translate(var(--dx), var(--dy)) scale(1); opacity: 0; }
     }
 
+    /* Discrete Liquid Glass Scrollbar for busy logs */
+    .glass-scrollbar {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(116, 244, 183, 0.34) rgba(255, 255, 255, 0.03);
+    }
+    .glass-scrollbar::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .glass-scrollbar::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 9999px;
+    }
+    .glass-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(116, 244, 183, 0.32);
+      border-radius: 9999px;
+    }
+    .glass-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: rgba(116, 244, 183, 0.56);
+    }
+
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
@@ -392,7 +412,6 @@
         <div class="flex flex-col items-center gap-2.5">
           <button type="button" onclick="window.testNotificationSound()" title="Probar sonido de alarma" aria-label="Probar sonido de alarma"
             class="w-10 h-10 rounded-xl glass-sub flex items-center justify-center text-[#8EB2B2] hover:text-[#74F4B7] hover:bg-white/10 active:scale-95 transition">
-            <!-- Clear speaker-wave icon so it isn't mistaken for an inbox/notifications bell -->
             <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H3v6h3l5 4V5z"/>
               <path stroke-linecap="round" stroke-linejoin="round" d="M15.5 8.5a5 5 0 010 7"/>
@@ -534,17 +553,17 @@
                   </div>
                   <div class="min-w-0">
                     <div id="stat-blocks-ratio" class="text-[15px] sm:text-[17px] font-semibold text-white tabular-nums leading-tight truncate">0 / 12</div>
-                    <div class="text-[11px] text-[#8EB2B2] leading-tight mt-0.5 truncate">Bloques de 30m</div>
+                    <div id="stat-blocks-sub" class="text-[11px] text-[#8EB2B2] leading-tight mt-0.5 truncate">Bloques de 30m</div>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- Horizontal Daily Window Band -->
+            <!-- Horizontal Daily Window Band (dynamic on Sunday) -->
             <div class="window-horizon-band px-6 py-4 space-y-2.5">
               <div class="flex items-center justify-between text-[11px] font-medium text-[#D6F1EB] tabular-nums">
-                <span>0.0 h</span>
-                <span>6.0 h</span>
+                <span id="horizon-start-label">0.0 h</span>
+                <span id="horizon-end-label">6.0 h</span>
               </div>
               <div class="relative flex items-center">
                 <span class="w-1.5 h-1.5 rounded-full bg-white shrink-0 shadow-[0_0_6px_rgba(255,255,255,0.85)]"></span>
@@ -553,13 +572,25 @@
                 </div>
                 <span class="w-1.5 h-1.5 rounded-full bg-white/80 shrink-0"></span>
               </div>
-              <div class="flex items-center justify-center gap-2 flex-wrap text-[11px] text-[#A9CBC8]">
-                <span>Ventana diaria</span>
+              <div class="flex items-center justify-center gap-x-2 gap-y-1 flex-wrap text-[11px] text-[#A9CBC8]">
+                <span id="horizon-title">Ventana diaria</span>
                 <span class="text-white/30">·</span>
                 <span id="daily-goal-label" class="font-semibold text-[#74F4B7] tabular-nums">0.0 / 6.0 h</span>
                 <span class="text-white/30">·</span>
-                <span id="work-carryover-wrap">Pendiente dom: <strong id="work-carryover-label" class="text-white/95 font-semibold tabular-nums">0.0 h</strong></span>
+                <span id="work-today-rem-wrap">Faltan hoy: <strong class="text-white/95 font-semibold tabular-nums">6.0 h</strong></span>
+                <span class="text-white/30">·</span>
+                <button type="button" onclick="window.openCarryoverModal()"
+                  class="inline-flex items-center gap-1 hover:text-white underline decoration-[#74F4B7]/35 underline-offset-2 transition cursor-pointer"
+                  title="Ver desglose de horas pendientes para el domingo">
+                  <span id="work-carryover-wrap"><strong class="text-[#A9FF85] font-semibold">Semana al día</strong></span>
+                </button>
               </div>
+            </div>
+
+            <!-- Friendly celebration strip when daily goal (6.0 h / 12 blocks) is met -->
+            <div id="day-goal-banner" class="hidden mx-5 sm:mx-6 -my-2 rounded-2xl px-3.5 py-2.5 bg-[#A9FF85]/12 border border-[#A9FF85]/35 text-[11px] text-[#D7FFCA] flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-[#A9FF85] shrink-0 shadow-[0_0_8px_rgba(169,255,133,0.85)]"></span>
+              <span id="day-goal-banner-text" class="leading-snug">¡Meta diaria cumplida! Puedes cerrar tu jornada o seguir sumando bloques extra.</span>
             </div>
 
             <!-- Bottom Pill Control Dock + Glowing Mint Play/Pause Button -->
@@ -573,7 +604,7 @@
                   <span class="hidden sm:inline">Reiniciar</span>
                 </button>
 
-                <button type="button" onclick="window.quickCompleteBlock()" title="Completar bloque de 30 min ahora"
+                <button id="btn-quick-complete" type="button" onclick="window.quickCompleteBlock()" title="Completar bloque de 30 min ahora"
                   class="h-11 px-3.5 rounded-full hover:bg-white/[0.08] flex items-center justify-center text-xs font-bold text-[#74F4B7] hover:text-[#A9FF85] active:scale-95 transition">
                   +30m
                 </button>
@@ -598,7 +629,18 @@
               </button>
             </div>
 
-            <p class="hidden lg:block px-6 -mt-1.5 text-center text-[11px] text-[#A9CBC8]">
+            <!-- Discrete End Day / Reopen Day / Close Week Capsule -->
+            <div class="px-5 sm:px-6 -mt-1.5 flex items-center justify-center">
+              <button id="btn-end-day" type="button" onclick="window.handleEndDayButton()"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold glass-sub border border-[#91F0D4]/22 text-[#D6F1EB] hover:text-white hover:bg-white/10 active:scale-95 transition">
+                <svg id="end-day-icon" class="w-3.5 h-3.5 text-[#74F4B7]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                </svg>
+                <span id="end-day-label">Terminar día</span>
+              </button>
+            </div>
+
+            <p class="hidden lg:block px-6 -mt-2 text-center text-[11px] text-[#A9CBC8]">
               Atajo: <kbd class="px-1.5 py-0.5 rounded bg-white/12 border border-white/15 text-white font-semibold">Espacio</kbd> para iniciar o pausar
             </p>
           </section>
@@ -613,6 +655,12 @@
                   <div class="flex items-center gap-2 flex-wrap">
                     <span class="text-[10px] font-bold uppercase tracking-wider text-[#8EB2B2]">Pipeline de Animación · 6 Fases</span>
                     <span id="pipeline-blocks-badge" class="text-[10px] font-bold text-[#74F4B7] bg-[#74F4B7]/12 border border-[#74F4B7]/30 px-2.5 py-0.5 rounded-full">0 bloques semana</span>
+                    <!-- Collapsible Phase 0: Empaquetado primero -->
+                    <button id="btn-toggle-packaging" type="button" onclick="window.togglePackagingDrawer()"
+                      class="inline-flex items-center gap-1 text-[10px] font-semibold px-2.5 py-0.5 rounded-full glass-sub border border-[#91F0D4]/20 text-[#CFE8E4] hover:bg-white/10 active:scale-95 transition">
+                      <span id="packaging-dot" class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>
+                      <span id="packaging-badge-text">Empaquetado 1/3</span>
+                    </button>
                   </div>
                   <input id="project-title-input" type="text"
                     aria-label="Título del proyecto activo"
@@ -626,29 +674,64 @@
                 </div>
               </div>
 
-              <!-- 2x3 Phase Cards Grid (single-line balanced titles) -->
+              <!-- Collapsible Empaquetado Primero Drawer (Fase 0) -->
+              <div id="packaging-drawer" class="hidden glass-sub rounded-2xl p-3.5 space-y-2.5 border border-[#91F0D4]/16">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-[#A9CBC8]">Fase 0 · Empaquetado antes de animar</span>
+                  <span class="text-[10px] text-[#8EB2B2]">El título principal cuenta como 1/3</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div class="space-y-1">
+                    <label for="pkg-thumbnail-input" class="text-[10px] font-semibold text-[#8EB2B2]">Idea de miniatura</label>
+                    <input id="pkg-thumbnail-input" type="text" maxlength="100"
+                      placeholder="Expresión, contraste, texto corto..."
+                      class="w-full bg-black/35 border border-[#91F0D4]/14 rounded-xl px-3 py-2 text-xs text-white placeholder-[#7EA3A2] focus:outline-none focus:ring-1 focus:ring-[#74F4B7]/60" />
+                  </div>
+                  <div class="space-y-1">
+                    <label for="pkg-hook-input" class="text-[10px] font-semibold text-[#8EB2B2]">Gancho (primeros 30–60 s)</label>
+                    <input id="pkg-hook-input" type="text" maxlength="120"
+                      placeholder="Pregunta o conflicto que abre el video..."
+                      class="w-full bg-black/35 border border-[#91F0D4]/14 rounded-xl px-3 py-2 text-xs text-white placeholder-[#7EA3A2] focus:outline-none focus:ring-1 focus:ring-[#74F4B7]/60" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Non-blocking reminder when entering Phase 6 without complete packaging -->
+              <div id="packaging-warning" class="hidden rounded-2xl px-3.5 py-2 bg-amber-400/10 border border-amber-400/30 text-[11px] text-amber-200 flex items-center justify-between gap-2">
+                <span>Antes de animar, conviene cerrar título, miniatura y gancho.</span>
+                <button type="button" onclick="window.openPackagingDrawer()" class="text-[10px] font-bold underline underline-offset-2 shrink-0 hover:text-white transition">Completar</button>
+              </div>
+
+              <!-- 2x3 Phase Cards Grid -->
               <div id="phases-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5"></div>
 
-              <!-- Short note bar -->
+              <!-- Short deliverable / note bar -->
               <div class="note-glass-bar flex items-center gap-2.5 rounded-2xl px-4 py-3">
                 <svg class="w-4 h-4 text-[#74F4B7] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                <input id="block-note-input" type="text" maxlength="80"
-                  placeholder="Nota breve del bloque (opcional: escena, ajuste, cambio...)"
+                <input id="block-note-input" type="text" maxlength="90"
+                  placeholder="Meta de estos 30 min (ej. limpiar planos 4 y 5, grabar voz del gancho...)"
                   class="w-full bg-transparent text-xs font-medium text-white placeholder-[#94B8B6] focus:outline-none" />
               </div>
             </section>
 
             <!-- 2. Registros de Hoy -->
             <section class="glass-card rounded-[28px] p-5 space-y-3.5">
-              <div class="flex items-center justify-between gap-2">
+              <div class="flex flex-wrap items-start sm:items-center justify-between gap-2">
                 <div>
                   <h2 class="text-[15px] font-bold text-white">Registros de hoy</h2>
-                  <p class="text-xs text-[#8EB2B2]">Se guarda un bloque cada 30 min · Toca un registro para editarlo</p>
+                  <p class="text-xs text-[#8EB2B2]">Un bloque cada 30 min · Toca el estado para marcar avance o el texto para editar</p>
                 </div>
-                <span id="today-logs-badge" class="text-xs font-bold text-[#061810] bg-[#A9FF85] px-3 py-1 rounded-full shrink-0 shadow-sm">0 bloques · 0.0 h</span>
+                <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                  <button id="btn-toggle-quick-break" type="button" onclick="window.toggleQuickLogSkipBreak()"
+                    class="text-[10px] font-semibold px-2.5 py-1 rounded-full glass-sub border border-[#91F0D4]/20 text-[#A9CBC8] hover:text-white active:scale-95 transition"
+                    title="Controla si el botón +30m abre o omite el modal de Pausa activa">
+                    Pausa auto
+                  </button>
+                  <span id="today-logs-badge" class="text-xs font-bold text-[#061810] bg-[#A9FF85] px-3 py-1 rounded-full shrink-0 shadow-sm">0 bloques · 0.0 h</span>
+                </div>
               </div>
 
-              <div id="today-logs-list" class="space-y-2 max-h-[260px] overflow-y-auto no-scrollbar pr-0.5"></div>
+              <div id="today-logs-list" class="space-y-2 max-h-[272px] overflow-y-auto glass-scrollbar pr-1.5"></div>
             </section>
 
           </div>
@@ -667,9 +750,11 @@
                   <h2 class="text-[15px] font-bold text-white">Constancia Semanal</h2>
                   <p class="text-xs text-[#8EB2B2]">Meta semanal: 36.0 h (Lunes a Sábado × 6 h)</p>
                 </div>
-                <span id="carryover-badge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full glass-sub text-[#CFE8E4] shrink-0">
-                  Pendiente dom: 0.0 h
-                </span>
+                <button id="carryover-badge" type="button" onclick="window.openCarryoverModal()"
+                  class="text-[11px] font-semibold px-2.5 py-1 rounded-full glass-sub text-[#CFE8E4] hover:bg-white/10 active:scale-95 transition shrink-0 cursor-pointer"
+                  title="Ver desglose de horas pendientes del domingo">
+                  Semana al día
+                </button>
               </div>
 
               <div class="space-y-2">
@@ -691,10 +776,12 @@
                   <div id="stat-total-blocks" class="text-xl font-bold text-white tabular-nums">0</div>
                   <div class="text-[10px] text-[#8EB2B2] font-medium uppercase tracking-wider mt-0.5">Bloques 30m</div>
                 </div>
-                <div class="glass-sub rounded-2xl p-3 text-center">
+                <button type="button" onclick="window.openCarryoverModal()"
+                  class="glass-sub rounded-2xl p-3 text-center hover:border-[#74F4B7]/35 active:scale-[0.98] transition cursor-pointer"
+                  title="Ver desglose por día">
                   <div id="stat-carryover-num" class="text-xl font-bold accent-text tabular-nums">0.0 h</div>
                   <div class="text-[10px] text-[#8EB2B2] font-medium uppercase tracking-wider mt-0.5">Pendiente dom</div>
-                </div>
+                </button>
               </div>
             </section>
 
@@ -716,7 +803,6 @@
                   <span id="completed-weeks-label" class="text-xs font-medium text-[#8EB2B2]">semanas</span>
                 </div>
 
-                <!-- Secondary translucent Mon-Sat; lights up in luminous mint on Sunday or >= 36 h -->
                 <button id="btn-reset-week" type="button" onclick="window.openResetWeekConfirm()"
                   class="glass-sub border border-[#91F0D4]/22 text-white/90 hover:bg-white/10 font-semibold text-sm px-5 py-3 rounded-full active:scale-95 transition">
                   Reiniciar semana
@@ -725,7 +811,7 @@
             </section>
           </div>
 
-          <!-- Horizontal 7-Day Selector Strip (persistent DOM nodes for smooth thumb slide) -->
+          <!-- Horizontal 7-Day Selector Strip (persistent DOM nodes) -->
           <nav aria-label="Días de la semana" class="glass-card rounded-[24px] p-1.5">
             <div id="day-pills" class="relative grid grid-cols-7 gap-1">
               <div id="day-pill-thumb" class="day-pill-thumb accent-bg shadow-sm" aria-hidden="true"></div>
@@ -740,16 +826,21 @@
                   <div class="flex items-center gap-2 flex-wrap">
                     <span id="sel-day-badge" class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#A9FF85] text-[#061810]">DÍA 1</span>
                     <span id="sel-day-mode-badge" class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-[#74F4B7]/14 border border-[#74F4B7]/35 text-[#8BF5D6]">Hoy</span>
+                    <span id="sel-day-state-badge" class="hidden text-[10px] font-semibold px-2.5 py-0.5 rounded-full"></span>
                     <span id="sel-day-hours" class="text-xs font-semibold text-[#8EB2B2] tabular-nums">0.0 / 6.0 h</span>
                   </div>
-                  <h3 id="sel-day-title" class="text-lg font-extrabold text-white mt-1">Lunes</h3>
+                  <div class="flex items-center gap-2.5 flex-wrap mt-1">
+                    <h3 id="sel-day-title" class="text-lg font-extrabold text-white">Lunes</h3>
+                    <span id="sel-day-reason-tag" class="hidden text-[10px] font-medium px-2 py-0.5 rounded-full glass-sub text-[#A9CBC8]"></span>
+                  </div>
                 </div>
 
                 <!-- Only visible when selectedDayKey === todayKey -->
                 <button id="btn-add-manual-block" type="button" onclick="window.addManualBlockToSelectedDay()"
+                  title="Añade 30 min a hoy directamente sin abrir el modal de pausa activa"
                   class="glass-sub hover:bg-white/10 text-white text-xs font-semibold px-3.5 py-2 rounded-full active:scale-95 transition flex items-center gap-1.5">
                   <span class="text-[#74F4B7]">+</span>
-                  <span>Añadir 30 min</span>
+                  <span>Añadir 30 min <span class="text-[#8EB2B2] font-normal">(sin pausa)</span></span>
                 </button>
               </div>
 
@@ -757,7 +848,7 @@
                 <div id="sel-day-bar" class="h-full rounded-full bar-gradient transition-all duration-500" style="width: 0%;"></div>
               </div>
 
-              <div id="sel-day-logs" class="space-y-2 max-h-[300px] overflow-y-auto no-scrollbar pr-0.5"></div>
+              <div id="sel-day-logs" class="space-y-2 max-h-[300px] overflow-y-auto glass-scrollbar pr-1.5"></div>
             </section>
 
             <section class="glass-card rounded-[28px] p-5 space-y-4">
@@ -793,7 +884,7 @@
 
   <!-- Active Break Modal (5 min) -->
   <div id="break-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-[#02080A]/82 backdrop-blur-2xl px-4" role="dialog" aria-modal="true" aria-labelledby="break-modal-title">
-    <div class="w-full max-w-md hero-glass-card rounded-[32px] p-6 space-y-5 celebrate-pop border border-[#4DE8D4]/35">
+    <div class="w-full max-w-md hero-glass-card rounded-[32px] p-6 space-y-4 celebrate-pop border border-[#4DE8D4]/35">
       <div class="text-center space-y-1">
         <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-[#4DE8D4]/15 text-[#4DE8D4] border border-[#4DE8D4]/35">
           Bloque de 30 min guardado
@@ -802,7 +893,7 @@
       </div>
 
       <!-- Break Arc Gauge -->
-      <div class="relative w-[206px] mx-auto flex items-center justify-center">
+      <div class="relative w-[196px] mx-auto flex items-center justify-center">
         <svg viewBox="0 0 200 142" class="w-full h-auto overflow-visible" aria-hidden="true">
           <defs>
             <linearGradient id="breakArcGrad" gradientUnits="userSpaceOnUse" x1="26" y1="126" x2="174" y2="30">
@@ -822,7 +913,25 @@
         </div>
       </div>
 
-      <p id="break-tip" class="text-xs text-[#D6F1EB] leading-relaxed glass-sub rounded-2xl p-3.5 text-center">
+      <!-- Quick outcome tag for the finished block -->
+      <div class="glass-sub rounded-2xl p-3 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-[#8EB2B2]">¿Cómo quedó el entregable?</span>
+          <span id="break-block-note-preview" class="text-[10px] text-[#CFE8E4] truncate max-w-[50%]"></span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="break-outcome-done" type="button" onclick="window.setLastBreakOutcome('done')"
+            class="py-2 rounded-xl text-xs font-semibold glass-sub text-[#CFE8E4] hover:bg-white/10 active:scale-95 transition">
+            ✓ Logrado
+          </button>
+          <button id="break-outcome-wip" type="button" onclick="window.setLastBreakOutcome('wip')"
+            class="py-2 rounded-xl text-xs font-semibold glass-sub text-[#CFE8E4] hover:bg-white/10 active:scale-95 transition">
+            ↻ En progreso
+          </button>
+        </div>
+      </div>
+
+      <p id="break-tip" class="text-xs text-[#D6F1EB] leading-relaxed glass-sub rounded-2xl p-3 text-center">
         Relaja hombros y muñecas, toma agua y aplica la regla 20-20-20: mira un punto lejano durante 20 segundos.
       </p>
 
@@ -839,6 +948,107 @@
         <button type="button" onclick="window.dismissBreakToReady()"
           class="py-3.5 px-4 rounded-full font-semibold text-xs glass-sub text-white/90 hover:text-white active:scale-95 transition whitespace-nowrap">
           Saltar pausa
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Close Day Modal (Terminar día) -->
+  <div id="close-day-modal" class="fixed inset-0 z-[107] hidden items-center justify-center bg-[#02080A]/80 backdrop-blur-2xl px-4" role="dialog" aria-modal="true" onclick="if (event.target === this) window.closeCloseDayModal()">
+    <div class="w-full max-w-md glass-card rounded-[30px] p-6 space-y-4 celebrate-pop">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span id="close-day-eyebrow" class="text-[10px] font-bold uppercase tracking-wider text-[#8EB2B2]">Cierre de jornada</span>
+          <h3 id="close-day-title" class="text-lg font-extrabold text-white mt-0.5">Terminar día</h3>
+        </div>
+        <button type="button" onclick="window.closeCloseDayModal()" aria-label="Cerrar"
+          class="w-8 h-8 rounded-full glass-sub flex items-center justify-center text-white/80 hover:text-white transition">✕</button>
+      </div>
+
+      <!-- Summary box -->
+      <div id="close-day-summary-box" class="glass-sub rounded-2xl p-4 space-y-1.5 border border-[#91F0D4]/16">
+        <p id="close-day-summary-text" class="text-sm font-semibold text-white">Hoy registraste 0.0 h · 6.0 h pasan al domingo.</p>
+        <p id="close-day-summary-sub" class="text-[11px] text-[#8EB2B2]">Si luego decides hacer otro bloque, podrás pulsar «Reabrir día».</p>
+      </div>
+
+      <!-- Mid-block option (visible only if active block elapsed > 60 s) -->
+      <div id="close-day-midblock-box" class="hidden glass-sub rounded-2xl p-3.5 space-y-2.5 border border-amber-400/30">
+        <p class="text-xs text-amber-200 leading-relaxed">
+          Tienes un bloque en curso con <strong id="close-day-midblock-time" class="text-white tabular-nums">00:00</strong> avanzados. ¿Qué hacemos con él?
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button id="midblock-btn-discard" type="button" onclick="window.setCloseDayMidChoice('discard')"
+            class="text-left rounded-xl p-2.5 text-xs border transition">
+            <div class="font-bold text-white">Descartar sueltos</div>
+            <div class="text-[10px] text-[#A9CBC8] mt-0.5">No suma este bloque</div>
+          </button>
+          <button id="midblock-btn-complete" type="button" onclick="window.setCloseDayMidChoice('complete')"
+            class="text-left rounded-xl p-2.5 text-xs border transition">
+            <div class="font-bold text-white">Cerrar como +30 min</div>
+            <div class="text-[10px] text-[#A9CBC8] mt-0.5">Lo guarda en fase actual</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick reason chips (visible only if shortfall > 0) -->
+      <div id="close-day-reason-box" class="hidden space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-semibold text-[#8EB2B2] uppercase tracking-wider">Causa rápida (opcional)</span>
+          <span class="text-[10px] text-[#8EB2B2]">Para detectar patrones</span>
+        </div>
+        <div id="close-day-reason-chips" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Gentle cap suggestion if total pending > 8.0 h -->
+      <div id="close-day-cap-tip" class="hidden rounded-2xl px-3.5 py-2.5 bg-[#4DE8D4]/10 border border-[#4DE8D4]/25 text-[11px] text-[#CFE8E4] leading-relaxed">
+        El acumulado supera <strong class="text-white">8.0 h</strong>. En el desglose de <em>Pendiente dom</em> puedes activar el tope sano de recuperación para evitar bloquearte.
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button type="button" onclick="window.closeCloseDayModal()" class="py-3 rounded-full text-xs font-semibold glass-sub text-white hover:bg-white/10 transition">Cancelar</button>
+        <button id="btn-confirm-close-day" type="button" onclick="window.confirmCloseDay()" class="py-3 rounded-full text-xs font-bold accent-mint-bg text-[#061810] transition">Confirmar cierre</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Carryover Breakdown Modal (Desglose de Pendiente dom) -->
+  <div id="carryover-modal" class="fixed inset-0 z-[107] hidden items-center justify-center bg-[#02080A]/80 backdrop-blur-2xl px-4" role="dialog" aria-modal="true" onclick="if (event.target === this) window.closeCarryoverModal()">
+    <div class="w-full max-w-md glass-card rounded-[30px] p-6 space-y-4 celebrate-pop">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-[#8EB2B2]">Desglose semanal</span>
+          <h3 class="text-lg font-extrabold text-white mt-0.5">Saldo pendiente del domingo</h3>
+        </div>
+        <button type="button" onclick="window.closeCarryoverModal()" aria-label="Cerrar"
+          class="w-8 h-8 rounded-full glass-sub flex items-center justify-center text-white/80 hover:text-white transition">✕</button>
+      </div>
+
+      <div id="carryover-breakdown-list" class="space-y-1.5 max-h-[260px] overflow-y-auto glass-scrollbar pr-1"></div>
+
+      <div class="glass-sub rounded-2xl p-3.5 space-y-2 border border-[#91F0D4]/16">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-[#A9CBC8]">Pendiente bruto (días cerrados)</span>
+          <strong id="cb-raw-total" class="text-white tabular-nums">0.0 h</strong>
+        </div>
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-[#A9CBC8]">Recuperado el domingo</span>
+          <strong id="cb-sun-worked" class="text-[#74F4B7] tabular-nums">−0.0 h</strong>
+        </div>
+        <div class="pt-2 border-t border-white/10 flex items-center justify-between text-sm">
+          <span class="font-bold text-white">Pendiente neto</span>
+          <strong id="cb-net-total" class="text-[#A9FF85] tabular-nums">0.0 h</strong>
+        </div>
+      </div>
+
+      <!-- Optional Healthy Recovery Cap Toggle -->
+      <div class="glass-sub rounded-2xl p-3.5 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="text-xs font-semibold text-white">Tope sano de recuperación (8.0 h)</div>
+          <div class="text-[10px] text-[#8EB2B2] leading-snug mt-0.5">Limita la meta dominical a máx. 8.0 h para cuidar tu ritmo.</div>
+        </div>
+        <button id="btn-toggle-cap" type="button" onclick="window.toggleRecoveryCap()"
+          class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold transition active:scale-95">
+          Desactivado
         </button>
       </div>
     </div>
@@ -863,10 +1073,19 @@
         </div>
 
         <div class="space-y-1.5">
-          <label for="edit-entry-note" class="text-[11px] font-semibold text-[#8EB2B2] uppercase tracking-wider">Nota breve</label>
-          <input id="edit-entry-note" type="text" maxlength="80"
-            placeholder="Escena, ajuste o cambio realizado..."
+          <label for="edit-entry-note" class="text-[11px] font-semibold text-[#8EB2B2] uppercase tracking-wider">Entregable / nota breve</label>
+          <input id="edit-entry-note" type="text" maxlength="90"
+            placeholder="Escena, ajuste o entregable..."
             class="w-full glass-sub rounded-2xl px-3.5 py-2.5 text-sm font-medium text-white placeholder-[#7EA3A2] focus:outline-none focus:ring-2 focus:ring-[#74F4B7]/50" />
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="edit-entry-outcome" class="text-[11px] font-semibold text-[#8EB2B2] uppercase tracking-wider">Resultado del bloque</label>
+          <select id="edit-entry-outcome" class="w-full glass-sub rounded-2xl px-3.5 py-2.5 text-sm font-medium text-white bg-[#0B1C1F] focus:outline-none focus:ring-2 focus:ring-[#74F4B7]/50">
+            <option value="">Sin marcar</option>
+            <option value="done">✓ Logrado</option>
+            <option value="wip">↻ En progreso</option>
+          </select>
         </div>
       </div>
 
@@ -904,9 +1123,9 @@
       </div>
 
       <div class="glass-sub rounded-2xl p-4 space-y-2 text-xs">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[#8EB2B2]">Proyecto · ruta:</span>
-          <span class="font-mono text-[11px] text-white/95 truncate">slax-solutions · slaxtracker/studio_state</span>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-2">
+          <span class="text-[#8EB2B2] shrink-0">Proyecto · ruta:</span>
+          <span class="font-mono text-[11px] text-white/95 break-all sm:text-right">slax-solutions · slaxtracker/studio_state</span>
         </div>
         <div class="flex items-center justify-between gap-2">
           <span class="text-[#8EB2B2]">Estado actual:</span>
@@ -967,9 +1186,9 @@ service cloud.firestore {
   <!-- Reset Week Confirmation Modal -->
   <div id="confirm-reset-modal" class="fixed inset-0 z-[105] hidden items-center justify-center bg-[#02080A]/78 backdrop-blur-2xl px-4" role="dialog" aria-modal="true" onclick="if (event.target === this) window.closeResetWeekConfirm()">
     <div class="w-full max-w-sm glass-card rounded-[30px] p-6 text-center space-y-4 celebrate-pop">
-      <h3 class="text-lg font-extrabold text-white">¿Reiniciar la semana?</h3>
-      <p class="text-xs text-[#8EB2B2] leading-relaxed">
-        Se sumará <strong class="text-white">+1</strong> a tus semanas completadas y se limpiarán los bloques de lunes a domingo para comenzar la nueva semana.
+      <h3 class="text-lg font-extrabold text-white">¿Cerrar y reiniciar la semana?</h3>
+      <p id="confirm-reset-summary" class="text-xs text-[#A9CBC8] leading-relaxed">
+        Se sumará <strong class="text-white">+1</strong> a tus semanas completadas y se limpiarán los bloques de lunes a domingo para comenzar el próximo ciclo.
       </p>
       <div class="grid grid-cols-2 gap-2.5 pt-1">
         <button type="button" onclick="window.closeResetWeekConfirm()" class="py-3 rounded-full text-xs font-semibold glass-sub text-white hover:bg-white/10 transition">Cancelar</button>
@@ -1054,7 +1273,9 @@ service cloud.firestore {
     const STORAGE_KEY = "slax_tracker_studio_v1";
     const BLOCK_SEC = 30 * 60;
     const BREAK_SEC = 5 * 60;
+    const DAILY_GOAL_HOURS = 6;
     const WEEK_GOAL_HOURS = 36;
+    const RECOVERY_CAP_HOURS = 8;
     const CLIENT_ID = `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
 
     const MAIN_ARC_LEN = 2 * Math.PI * 92 * (224 / 360);
@@ -1079,6 +1300,14 @@ service cloud.firestore {
       { key: "fri", short: "Vie", full: "Viernes", dayNum: "DÍA 5", jsDay: 5 },
       { key: "sat", short: "Sáb", full: "Sábado", dayNum: "DÍA 6", jsDay: 6 },
       { key: "sun", short: "Dom", full: "Domingo", dayNum: "DÍA 7", jsDay: 0 }
+    ];
+
+    const CLOSE_REASONS = [
+      "Cansancio",
+      "Bloqueo técnico",
+      "Alcance grande",
+      "Distracción",
+      "Descanso"
     ];
 
     const PHASES = [
@@ -1119,9 +1348,13 @@ service cloud.firestore {
       return (DAYS.find(d => d.jsDay === js) || DAYS[0]).key;
     }
 
+    function createEmptyDay() {
+      return { entries: [], closed: false, closedAt: null, carryoverHours: null, closeReason: "" };
+    }
+
     function createEmptyDays() {
       const obj = {};
-      DAYS.forEach(d => { obj[d.key] = { entries: [] }; });
+      DAYS.forEach(d => { obj[d.key] = createEmptyDay(); });
       return obj;
     }
 
@@ -1140,12 +1373,27 @@ service cloud.firestore {
     }
 
     function normalizeDays(rawDays) {
-      const days = { ...createEmptyDays(), ...(rawDays && typeof rawDays === "object" ? rawDays : {}) };
-      DAYS.forEach(d => {
-        if (!days[d.key] || !Array.isArray(days[d.key].entries)) {
-          days[d.key] = { entries: [] };
-        }
-      });
+      const days = createEmptyDays();
+      if (rawDays && typeof rawDays === "object") {
+        DAYS.forEach(d => {
+          const src = rawDays[d.key];
+          if (src && typeof src === "object") {
+            const entries = Array.isArray(src.entries)
+              ? src.entries.map(e => ({
+                  ...e,
+                  outcome: (e && (e.outcome === "done" || e.outcome === "wip")) ? e.outcome : ""
+                }))
+              : [];
+            days[d.key] = {
+              entries,
+              closed: Boolean(src.closed),
+              closedAt: typeof src.closedAt === "number" ? src.closedAt : null,
+              carryoverHours: typeof src.carryoverHours === "number" ? src.carryoverHours : null,
+              closeReason: typeof src.closeReason === "string" ? src.closeReason : ""
+            };
+          }
+        });
+      }
       return days;
     }
 
@@ -1156,10 +1404,15 @@ service cloud.firestore {
         return {
           activeTab: parsed.activeTab === "progress" ? "progress" : "work",
           projectTitle: typeof parsed.projectTitle === "string" ? parsed.projectTitle : "¿Cuál es el crimen más inocente?",
+          packagingThumbnail: typeof parsed.packagingThumbnail === "string" ? parsed.packagingThumbnail : "",
+          packagingHook: typeof parsed.packagingHook === "string" ? parsed.packagingHook : "",
+          packagingOpen: false,
           activePhaseIdx: Number.isInteger(parsed.activePhaseIdx) ? parsed.activePhaseIdx : 3,
-          selectedDayKey: getTodayKey(), // Always start on today
+          selectedDayKey: getTodayKey(),
           completedWeeks: Number(parsed.completedWeeks) || 0,
           muted: Boolean(parsed.muted),
+          recoveryCapEnabled: Boolean(parsed.recoveryCapEnabled),
+          quickLogSkipBreak: Boolean(parsed.quickLogSkipBreak),
           status: ["idle", "running", "paused", "break", "break_paused"].includes(parsed.status) ? parsed.status : "idle",
           timerEndMs: typeof parsed.timerEndMs === "number" ? parsed.timerEndMs : null,
           remainingWhenPausedSec: typeof parsed.remainingWhenPausedSec === "number" ? parsed.remainingWhenPausedSec : BLOCK_SEC,
@@ -1171,10 +1424,15 @@ service cloud.firestore {
         return {
           activeTab: "work",
           projectTitle: "¿Cuál es el crimen más inocente?",
+          packagingThumbnail: "",
+          packagingHook: "",
+          packagingOpen: false,
           activePhaseIdx: 3,
           selectedDayKey: getTodayKey(),
           completedWeeks: 0,
           muted: false,
+          recoveryCapEnabled: false,
+          quickLogSkipBreak: false,
           status: "idle",
           timerEndMs: null,
           remainingWhenPausedSec: BLOCK_SEC,
@@ -1188,8 +1446,11 @@ service cloud.firestore {
     const state = loadState();
     let lastKnownTodayKey = getTodayKey();
     let breakModalWasOpen = false;
+    let lastBreakEntryId = null;
     let editingEntryRef = null;
     let activeUndoFn = null;
+    let closeDayMidChoice = "discard";
+    let closeDayReason = "";
     let syncStatus = {
       mode: "connecting",
       label: "Conectando…",
@@ -1376,9 +1637,13 @@ service cloud.firestore {
     function buildCloudPayload() {
       return {
         projectTitle: state.projectTitle,
+        packagingThumbnail: state.packagingThumbnail,
+        packagingHook: state.packagingHook,
         activePhaseIdx: state.activePhaseIdx,
         completedWeeks: state.completedWeeks,
         muted: state.muted,
+        recoveryCapEnabled: state.recoveryCapEnabled,
+        quickLogSkipBreak: state.quickLogSkipBreak,
         status: state.status,
         timerEndMs: state.timerEndMs,
         remainingWhenPausedSec: state.remainingWhenPausedSec,
@@ -1468,11 +1733,15 @@ service cloud.firestore {
     function applyRemoteState(remote) {
       if (!remote || typeof remote !== "object") return;
       if (typeof remote.projectTitle === "string") state.projectTitle = remote.projectTitle;
+      if (typeof remote.packagingThumbnail === "string") state.packagingThumbnail = remote.packagingThumbnail;
+      if (typeof remote.packagingHook === "string") state.packagingHook = remote.packagingHook;
       if (Number.isInteger(remote.activePhaseIdx) && remote.activePhaseIdx >= 0 && remote.activePhaseIdx < PHASES.length) {
         state.activePhaseIdx = remote.activePhaseIdx;
       }
       if (typeof remote.completedWeeks === "number") state.completedWeeks = remote.completedWeeks;
       if (typeof remote.muted === "boolean") state.muted = remote.muted;
+      if (typeof remote.recoveryCapEnabled === "boolean") state.recoveryCapEnabled = remote.recoveryCapEnabled;
+      if (typeof remote.quickLogSkipBreak === "boolean") state.quickLogSkipBreak = remote.quickLogSkipBreak;
       if (["idle", "running", "paused", "break", "break_paused"].includes(remote.status)) {
         state.status = remote.status;
       }
@@ -1491,6 +1760,10 @@ service cloud.firestore {
 
       const titleInput = document.getElementById("project-title-input");
       if (titleInput && document.activeElement !== titleInput) titleInput.value = state.projectTitle;
+      const thumbInput = document.getElementById("pkg-thumbnail-input");
+      if (thumbInput && document.activeElement !== thumbInput) thumbInput.value = state.packagingThumbnail;
+      const hookInput = document.getElementById("pkg-hook-input");
+      if (hookInput && document.activeElement !== hookInput) hookInput.value = state.packagingHook;
       const noteInput = document.getElementById("block-note-input");
       if (noteInput && document.activeElement !== noteInput) noteInput.value = state.currentNote;
     }
@@ -1622,7 +1895,26 @@ service cloud.firestore {
       return Math.max(0, state.remainingWhenPausedSec);
     }
 
-    function saveEntry(dayKey, phaseIdx, noteText, timestampMs = Date.now()) {
+    function getActiveBlockElapsedSec() {
+      if (state.status === "running" || state.status === "paused") {
+        return Math.max(0, BLOCK_SEC - getRemainingSec());
+      }
+      return 0;
+    }
+
+    function reopenDayObject(dayKey) {
+      const d = state.days[dayKey];
+      if (!d) return false;
+      if (!d.closed) return false;
+      d.closed = false;
+      d.closedAt = null;
+      d.carryoverHours = null;
+      d.closeReason = "";
+      return true;
+    }
+
+    function saveEntry(dayKey, phaseIdx, noteText, timestampMs = Date.now(), outcome = "") {
+      const wasClosed = reopenDayObject(dayKey);
       const phase = PHASES[phaseIdx] || PHASES[0];
       const stamp = new Date(timestampMs).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
       const entry = {
@@ -1630,54 +1922,110 @@ service cloud.firestore {
         phaseIdx: phase.id,
         phaseTitle: `${phase.num}. ${phase.title}`,
         note: (noteText || "").trim(),
+        outcome: (outcome === "done" || outcome === "wip") ? outcome : "",
         minutes: 30,
         time: stamp,
         createdAt: timestampMs
       };
       state.days[dayKey].entries.unshift(entry);
-      return entry;
+      return { entry, wasClosed };
+    }
+
+    function getPackagingProgress() {
+      const hasTitle = state.projectTitle.trim().length > 0;
+      const hasThumb = state.packagingThumbnail.trim().length > 0;
+      const hasHook = state.packagingHook.trim().length > 0;
+      return { hasTitle, hasThumb, hasHook, count: Number(hasTitle) + Number(hasThumb) + Number(hasHook) };
     }
 
     function computeStats() {
       const todayKey = getTodayKey();
-      const todayEntries = state.days[todayKey].entries;
-      const todaySavedSec = todayEntries.reduce((acc, e) => acc + (e.minutes || 30) * 60, 0);
-      let activeBlockElapsed = 0;
-      if (state.status === "running" || state.status === "paused") {
-        activeBlockElapsed = Math.max(0, BLOCK_SEC - getRemainingSec());
-      }
+      const todayIdx = DAYS.findIndex(d => d.key === todayKey);
+      const todayDayObj = state.days[todayKey];
+      const todayEntries = todayDayObj.entries;
+      const todaySavedSec = todayEntries.reduce((acc, e) => acc + (Number(e.minutes) || 30) * 60, 0);
+      const todaySavedHours = todaySavedSec / 3600;
+      const activeBlockElapsed = getActiveBlockElapsedSec();
       const todayLiveSec = todaySavedSec + activeBlockElapsed;
 
       let totalBlocksWeek = 0;
       let daysMeetingGoal = 0;
-      let carryoverHours = 0;
+      let rawCarryoverHours = 0;
+      let sundayWorkedHours = 0;
       const phaseHours = Array(PHASES.length).fill(0);
-
-      const todayJs = new Date().getDay();
-      const todayIdx = DAYS.findIndex(d => d.jsDay === todayJs);
+      const carryoverBreakdown = [];
 
       DAYS.forEach((d, idx) => {
-        const entries = state.days[d.key].entries;
-        const hrs = entries.reduce((acc, e) => acc + (e.minutes || 30) / 60, 0);
+        const dayObj = state.days[d.key];
+        const entries = dayObj.entries;
+        const hrs = entries.reduce((acc, e) => acc + (Number(e.minutes) || 30) / 60, 0);
         totalBlocksWeek += entries.length;
-        if (hrs >= 6 && d.key !== "sun") daysMeetingGoal++;
-        if (d.key !== "sun" && idx <= (todayIdx === 6 ? 5 : todayIdx)) {
-          carryoverHours += Math.max(0, 6 - hrs);
+        if (d.key === "sun") {
+          sundayWorkedHours = hrs;
+        } else {
+          if (hrs >= DAILY_GOAL_HOURS) daysMeetingGoal++;
+          let statusLabel = "Próximo";
+          let deficit = 0;
+          if (dayObj.closed) {
+            deficit = Math.max(0, DAILY_GOAL_HOURS - hrs);
+            rawCarryoverHours += deficit;
+            statusLabel = deficit > 0 ? "Cerrado" : "Cerrado · Meta";
+          } else if (d.key === todayKey) {
+            statusLabel = hrs >= DAILY_GOAL_HOURS ? "Meta hoy" : "En curso";
+          } else if (idx < todayIdx) {
+            statusLabel = entries.length > 0 ? "Sin cerrar" : "Sin uso";
+          }
+          carryoverBreakdown.push({
+            key: d.key,
+            short: d.short,
+            full: d.full,
+            hrs,
+            deficit,
+            closed: dayObj.closed,
+            reason: dayObj.closeReason || "",
+            statusLabel,
+            isPast: idx < todayIdx,
+            isToday: d.key === todayKey
+          });
         }
+
         entries.forEach(e => {
-          if (typeof phaseHours[e.phaseIdx] === "number") phaseHours[e.phaseIdx] += (e.minutes || 30) / 60;
+          if (typeof phaseHours[e.phaseIdx] === "number") {
+            phaseHours[e.phaseIdx] += (Number(e.minutes) || 30) / 60;
+          }
         });
       });
 
+      const recoveryTargetHours = (state.recoveryCapEnabled && rawCarryoverHours > RECOVERY_CAP_HOURS)
+        ? RECOVERY_CAP_HOURS
+        : rawCarryoverHours;
+      const remainingCarryoverHours = Math.max(0, recoveryTargetHours - sundayWorkedHours);
+      const excessAboveCapHours = (state.recoveryCapEnabled && rawCarryoverHours > RECOVERY_CAP_HOURS)
+        ? (rawCarryoverHours - RECOVERY_CAP_HOURS)
+        : 0;
+      const todayRemainingHours = todayKey === "sun"
+        ? remainingCarryoverHours
+        : Math.max(0, DAILY_GOAL_HOURS - todaySavedHours);
+
       return {
         todayKey,
+        todayIdx,
+        todayClosed: Boolean(todayDayObj.closed),
         todayEntries,
         todaySavedSec,
+        todaySavedHours,
+        activeBlockElapsed,
         todayLiveSec,
+        todayRemainingHours,
         totalBlocksWeek,
         weeklyHours: totalBlocksWeek * 0.5,
         daysMeetingGoal,
-        carryoverHours,
+        rawCarryoverHours,
+        recoveryTargetHours,
+        sundayWorkedHours,
+        carryoverHours: remainingCarryoverHours,
+        excessAboveCapHours,
+        carryoverBreakdown,
         phaseHours
       };
     }
@@ -1693,7 +2041,8 @@ service cloud.firestore {
       const now = Date.now();
       if (state.status === "running" && state.timerEndMs && now >= state.timerEndMs) {
         const finishedAt = state.timerEndMs;
-        saveEntry(currentToday, state.activePhaseIdx, state.currentNote, finishedAt);
+        const { entry, wasClosed } = saveEntry(currentToday, state.activePhaseIdx, state.currentNote, finishedAt);
+        lastBreakEntryId = entry.id;
         trackEvent("slax_block_completed", { phase_num: state.activePhaseIdx + 1, source: "timer" });
         state.currentNote = "";
         const noteInput = document.getElementById("block-note-input");
@@ -1703,7 +2052,7 @@ service cloud.firestore {
         state.remainingWhenPausedSec = BREAK_SEC;
         save(true, true, true);
         playChime(false);
-        showToast("Bloque de 30 min guardado · Inicia pausa activa");
+        showToast(wasClosed ? "Día reabierto · Bloque de 30 min guardado" : "Bloque de 30 min guardado · Inicia pausa activa");
         renderAll();
       } else if (state.status === "break" && state.timerEndMs && now >= state.timerEndMs) {
         state.status = "idle";
@@ -1731,11 +2080,17 @@ service cloud.firestore {
     }
 
     function isAnySecondaryModalOpen() {
-      return ["edit-entry-modal", "confirm-reset-block-modal", "confirm-reset-modal", "sync-modal", "week-celebration"]
-        .some(id => !document.getElementById(id)?.classList.contains("hidden"));
+      return [
+        "edit-entry-modal",
+        "confirm-reset-block-modal",
+        "confirm-reset-modal",
+        "sync-modal",
+        "week-celebration",
+        "close-day-modal",
+        "carryover-modal"
+      ].some(id => !document.getElementById(id)?.classList.contains("hidden"));
     }
 
-    // Persistent pill initializers (zero DOM recreation on taps -> silky 220ms thumb glide)
     const pillMemory = {};
     function syncPillThumb(trackId, thumbId, activeBtn, isCenteredY = false) {
       const track = document.getElementById(trackId);
@@ -1781,7 +2136,7 @@ service cloud.firestore {
         btn.innerHTML = `
           <span data-role="label" class="text-xs leading-none">${d.short}</span>
           <span class="h-3 flex items-center justify-center mt-1">
-            <span data-role="today-tag" class="hidden text-[9px] font-bold uppercase tracking-wider leading-none">Hoy</span>
+            <span data-role="tag" class="hidden text-[9px] font-bold uppercase tracking-wider leading-none"></span>
             <span data-role="dot" class="w-1.5 h-1.5 rounded-full"></span>
           </span>
         `;
@@ -1800,10 +2155,37 @@ service cloud.firestore {
       }
     }
 
+    function getBreakEntryObj() {
+      const todayEntries = state.days[getTodayKey()]?.entries || [];
+      if (lastBreakEntryId) {
+        const found = todayEntries.find(e => e.id === lastBreakEntryId);
+        if (found) return found;
+      }
+      return todayEntries[0] || null;
+    }
+
+    function refreshBreakOutcomeButtons() {
+      const entry = getBreakEntryObj();
+      const doneBtn = document.getElementById("break-outcome-done");
+      const wipBtn = document.getElementById("break-outcome-wip");
+      const preview = document.getElementById("break-block-note-preview");
+      if (preview) preview.textContent = entry?.note ? `«${entry.note}»` : "";
+      if (!doneBtn || !wipBtn) return;
+      const out = entry?.outcome || "";
+      doneBtn.className = out === "done"
+        ? "py-2 rounded-xl text-xs font-bold bg-[#A9FF85]/22 border border-[#A9FF85]/50 text-[#C9FFB4] active:scale-95 transition"
+        : "py-2 rounded-xl text-xs font-semibold glass-sub text-[#CFE8E4] hover:bg-white/10 active:scale-95 transition";
+      wipBtn.className = out === "wip"
+        ? "py-2 rounded-xl text-xs font-bold bg-[#4DE8D4]/20 border border-[#4DE8D4]/50 text-[#A8FFF2] active:scale-95 transition"
+        : "py-2 rounded-xl text-xs font-semibold glass-sub text-[#CFE8E4] hover:bg-white/10 active:scale-95 transition";
+    }
+
     function renderDialAndStatus() {
       const stats = computeStats();
       const rem = getRemainingSec();
       const isBreak = state.status === "break" || state.status === "break_paused";
+      const isSunday = stats.todayKey === "sun";
+      const blockCount = stats.todayEntries.length;
 
       if (mainArcEl) {
         const workRem = isBreak ? 0 : rem;
@@ -1816,13 +2198,48 @@ service cloud.firestore {
       document.getElementById("dial-countdown").textContent = formatted;
       document.getElementById("dial-phase").textContent = `${PHASES[state.activePhaseIdx].num}. ${PHASES[state.activePhaseIdx].title}`;
       document.getElementById("dial-daily-total").textContent = fmtHMS(stats.todayLiveSec);
-      document.getElementById("stat-blocks-ratio").textContent = `${stats.todayEntries.length} / 12`;
 
-      const blockNum = Math.min(12, stats.todayEntries.length + 1);
-      document.getElementById("block-badge").textContent = `BLOQUE ${blockNum} / 12`;
+      // Block badge & blocks ratio (handles 12/12 extra blocks & Sunday recovery)
+      const blockBadge = document.getElementById("block-badge");
+      const ratioEl = document.getElementById("stat-blocks-ratio");
+      const ratioSub = document.getElementById("stat-blocks-sub");
+      if (isSunday) {
+        const targetBlocks = Math.ceil(stats.recoveryTargetHours * 2);
+        if (targetBlocks <= 0) {
+          ratioEl.textContent = `${blockCount} extra`;
+          ratioSub.textContent = "Domingo libre";
+          blockBadge.textContent = blockCount > 0 ? `DOMINGO EXTRA · #${blockCount}` : "DOMINGO LIBRE";
+          blockBadge.className = "text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#A9FF85]/16 border border-[#A9FF85]/35 text-[#A9FF85]";
+        } else if (blockCount >= targetBlocks) {
+          ratioEl.textContent = `${blockCount} / ${targetBlocks}`;
+          ratioSub.textContent = "Recuperado";
+          blockBadge.textContent = stats.activeBlockElapsed > 0 ? `BLOQUE ${blockCount + 1} · EXTRA` : "SEMANA AL DÍA";
+          blockBadge.className = "text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#A9FF85]/20 border border-[#A9FF85]/45 text-[#C8FFB3]";
+        } else {
+          ratioEl.textContent = `${blockCount} / ${targetBlocks}`;
+          ratioSub.textContent = "Recuperación dom";
+          blockBadge.textContent = `BLOQUE ${blockCount + 1} / ${targetBlocks}`;
+          blockBadge.className = "text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/10 border border-white/12 text-[#E5FAF2]";
+        }
+      } else {
+        if (blockCount >= 12) {
+          const extraCount = blockCount - 12;
+          ratioEl.textContent = extraCount > 0 ? `${blockCount} / 12 (+${extraCount})` : `12 / 12`;
+          ratioSub.textContent = "Meta cumplida";
+          blockBadge.textContent = stats.activeBlockElapsed > 0
+            ? `BLOQUE ${blockCount + 1} · EXTRA`
+            : "META CUMPLIDA · EXTRA";
+          blockBadge.className = "text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#A9FF85]/20 border border-[#A9FF85]/45 text-[#C8FFB3]";
+        } else {
+          ratioEl.textContent = `${blockCount} / 12`;
+          ratioSub.textContent = "Bloques de 30m";
+          blockBadge.textContent = `BLOQUE ${blockCount + 1} / 12`;
+          blockBadge.className = "text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/10 border border-white/12 text-[#E5FAF2]";
+        }
+      }
 
       const statusMap = {
-        idle: { text: "Listo", dot: "bg-[#7A9B9E]" },
+        idle: { text: stats.todayClosed ? "Cerrado" : "Listo", dot: stats.todayClosed ? "bg-[#A9FF85]" : "bg-[#7A9B9E]" },
         running: { text: "En curso", dot: "bg-[#8BFF9E] animate-pulse shadow-[0_0_8px_rgba(139,255,158,0.85)]" },
         paused: { text: "En pausa", dot: "bg-amber-400" },
         break: { text: "Pausa activa", dot: "bg-[#4DE8D4] animate-pulse" },
@@ -1836,16 +2253,95 @@ service cloud.firestore {
       document.getElementById("icon-play").classList.toggle("hidden", isRunning);
       document.getElementById("icon-pause").classList.toggle("hidden", !isRunning);
 
-      const todayHours = stats.todaySavedSec / 3600;
-      document.getElementById("daily-goal-label").textContent = `${todayHours.toFixed(1)} / 6.0 h`;
-      document.getElementById("daily-goal-bar").style.width = `${Math.min(100, (todayHours / 6) * 100)}%`;
-
+      // Daily / Sunday Horizon Band
+      const hStart = document.getElementById("horizon-start-label");
+      const hEnd = document.getElementById("horizon-end-label");
+      const hTitle = document.getElementById("horizon-title");
+      const dLabel = document.getElementById("daily-goal-label");
+      const dBar = document.getElementById("daily-goal-bar");
+      const todayRemWrap = document.getElementById("work-today-rem-wrap");
       const workCarryWrap = document.getElementById("work-carryover-wrap");
+
+      if (isSunday) {
+        const target = stats.recoveryTargetHours;
+        hStart.textContent = "0.0 h";
+        hEnd.textContent = target > 0 ? `${target.toFixed(1)} h` : "Libre";
+        hTitle.textContent = "Recuperación dom";
+        if (target > 0) {
+          dLabel.textContent = `${stats.sundayWorkedHours.toFixed(1)} / ${target.toFixed(1)} h`;
+          dBar.style.width = `${Math.min(100, (stats.sundayWorkedHours / target) * 100)}%`;
+          todayRemWrap.innerHTML = stats.carryoverHours <= 0.001
+            ? `<strong class="text-[#A9FF85] font-semibold">¡Recuperado!</strong>`
+            : `Faltan: <strong class="text-white/95 font-semibold tabular-nums">${stats.carryoverHours.toFixed(1)} h</strong>`;
+        } else {
+          dLabel.textContent = `${stats.sundayWorkedHours.toFixed(1)} h extra`;
+          dBar.style.width = stats.sundayWorkedHours > 0 ? "100%" : "0%";
+          todayRemWrap.innerHTML = `<strong class="text-[#A9FF85] font-semibold">Día libre</strong>`;
+        }
+      } else {
+        hStart.textContent = "0.0 h";
+        hEnd.textContent = "6.0 h";
+        hTitle.textContent = "Ventana diaria";
+        dLabel.textContent = `${stats.todaySavedHours.toFixed(1)} / 6.0 h`;
+        dBar.style.width = `${Math.min(100, (stats.todaySavedHours / DAILY_GOAL_HOURS) * 100)}%`;
+        if (stats.todayClosed) {
+          todayRemWrap.innerHTML = `<strong class="text-[#A9FF85] font-semibold">Día cerrado</strong>`;
+        } else if (stats.todayRemainingHours <= 0.001) {
+          todayRemWrap.innerHTML = `<strong class="text-[#A9FF85] font-semibold">¡Meta cumplida!</strong>`;
+        } else {
+          todayRemWrap.innerHTML = `Faltan hoy: <strong class="text-white/95 font-semibold tabular-nums">${stats.todayRemainingHours.toFixed(1)} h</strong>`;
+        }
+      }
+
       if (workCarryWrap) {
         if (stats.carryoverHours <= 0.001) {
           workCarryWrap.innerHTML = `<strong class="text-[#A9FF85] font-semibold">Semana al día</strong>`;
         } else {
-          workCarryWrap.innerHTML = `Pendiente dom: <strong id="work-carryover-label" class="text-white/95 font-semibold tabular-nums">${stats.carryoverHours.toFixed(1)} h</strong>`;
+          workCarryWrap.innerHTML = `Pendiente dom: <strong class="text-white/95 font-semibold tabular-nums">${stats.carryoverHours.toFixed(1)} h</strong>`;
+        }
+      }
+
+      // Daily goal banner & End Day / Reopen / Close Week capsule
+      const goalMetToday = isSunday
+        ? (stats.recoveryTargetHours > 0 && stats.carryoverHours <= 0.001)
+        : (stats.todaySavedHours >= DAILY_GOAL_HOURS);
+      const banner = document.getElementById("day-goal-banner");
+      const bannerText = document.getElementById("day-goal-banner-text");
+      if (banner) {
+        const showBanner = goalMetToday && !stats.todayClosed && !isSunday;
+        banner.classList.toggle("hidden", !showBanner);
+        if (showBanner && bannerText) {
+          bannerText.textContent = `¡Meta cumplida (${stats.todaySavedHours.toFixed(1)} h)! Pulsa «Terminar día» para cerrar o suma bloques extra.`;
+        }
+      }
+
+      const endBtn = document.getElementById("btn-end-day");
+      const endLbl = document.getElementById("end-day-label");
+      const endIcon = document.getElementById("end-day-icon");
+      if (endBtn && endLbl && endIcon) {
+        if (isSunday) {
+          endLbl.textContent = "Cerrar semana";
+          const highlight = stats.carryoverHours <= 0.001 || stats.weeklyHours >= WEEK_GOAL_HOURS;
+          endBtn.className = highlight
+            ? "inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold accent-mint-bg text-[#061810] active:scale-95 transition"
+            : "inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold glass-sub border border-[#91F0D4]/22 text-[#D6F1EB] hover:text-white hover:bg-white/10 active:scale-95 transition";
+          endIcon.className = `w-3.5 h-3.5 ${highlight ? "text-[#061810]" : "text-[#74F4B7]"}`;
+          endIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0V4z"/>`;
+        } else if (stats.todayClosed) {
+          endLbl.textContent = "Reabrir día";
+          endBtn.className = "inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold bg-[#74F4B7]/14 border border-[#74F4B7]/40 text-[#9FFFB9] hover:bg-[#74F4B7]/22 active:scale-95 transition";
+          endIcon.className = "w-3.5 h-3.5 text-[#A9FF85]";
+          endIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>`;
+        } else if (goalMetToday) {
+          endLbl.textContent = "Terminar día";
+          endBtn.className = "inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold accent-mint-bg text-[#061810] active:scale-95 transition";
+          endIcon.className = "w-3.5 h-3.5 text-[#061810]";
+          endIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>`;
+        } else {
+          endLbl.textContent = "Terminar día";
+          endBtn.className = "inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold glass-sub border border-[#91F0D4]/22 text-[#D6F1EB] hover:text-white hover:bg-white/10 active:scale-95 transition";
+          endIcon.className = "w-3.5 h-3.5 text-[#74F4B7]";
+          endIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>`;
         }
       }
 
@@ -1865,10 +2361,10 @@ service cloud.firestore {
         }
         const tipIdx = stats.todayEntries.length % BREAK_TIPS.length;
         document.getElementById("break-tip").textContent = BREAK_TIPS[tipIdx];
+        refreshBreakOutcomeButtons();
 
         const sel = document.getElementById("break-next-phase");
         populatePhaseSelect(sel);
-        // Always default to the SAME active phase when break opens
         if (!breakModalWasOpen) {
           sel.value = String(state.activePhaseIdx);
           breakModalWasOpen = true;
@@ -1878,6 +2374,30 @@ service cloud.firestore {
         breakModal.classList.remove("flex");
         breakModalWasOpen = false;
       }
+
+      // Live-update close day summary if modal stays open while timer ticks
+      if (!document.getElementById("close-day-modal")?.classList.contains("hidden")) {
+        refreshCloseDayModalContent();
+      }
+    }
+
+    function renderPackagingUI() {
+      const pkg = getPackagingProgress();
+      const dot = document.getElementById("packaging-dot");
+      const txt = document.getElementById("packaging-badge-text");
+      const drawer = document.getElementById("packaging-drawer");
+      const warn = document.getElementById("packaging-warning");
+      const thumbInput = document.getElementById("pkg-thumbnail-input");
+      const hookInput = document.getElementById("pkg-hook-input");
+
+      if (txt) txt.textContent = `Empaquetado ${pkg.count}/3`;
+      if (dot) {
+        dot.className = `w-1.5 h-1.5 rounded-full ${pkg.count === 3 ? "bg-[#A9FF85]" : "bg-amber-300"}`;
+      }
+      if (drawer) drawer.classList.toggle("hidden", !state.packagingOpen);
+      if (warn) warn.classList.toggle("hidden", !(state.activePhaseIdx === 5 && pkg.count < 3));
+      if (thumbInput && document.activeElement !== thumbInput) thumbInput.value = state.packagingThumbnail;
+      if (hookInput && document.activeElement !== hookInput) hookInput.value = state.packagingHook;
     }
 
     function renderWorkView() {
@@ -1885,6 +2405,7 @@ service cloud.firestore {
       const titleInput = document.getElementById("project-title-input");
       if (titleInput && document.activeElement !== titleInput) titleInput.value = state.projectTitle;
       document.getElementById("pipeline-blocks-badge").textContent = `${stats.totalBlocksWeek} bloques semana`;
+      renderPackagingUI();
 
       ensureStepPillsBuilt();
       const stepTrack = document.getElementById("step-pills-track");
@@ -1920,8 +2441,16 @@ service cloud.firestore {
         `;
       }).join("");
 
+      const quickBreakBtn = document.getElementById("btn-toggle-quick-break");
+      if (quickBreakBtn) {
+        quickBreakBtn.textContent = state.quickLogSkipBreak ? "Sin pausa (+30m)" : "Pausa auto (+30m)";
+        quickBreakBtn.className = state.quickLogSkipBreak
+          ? "text-[10px] font-semibold px-2.5 py-1 rounded-full bg-[#4DE8D4]/15 border border-[#4DE8D4]/40 text-[#9CFBF0] hover:brightness-110 active:scale-95 transition"
+          : "text-[10px] font-semibold px-2.5 py-1 rounded-full glass-sub border border-[#91F0D4]/20 text-[#A9CBC8] hover:text-white active:scale-95 transition";
+      }
+
       const badge = document.getElementById("today-logs-badge");
-      badge.textContent = `${stats.todayEntries.length} bloques · ${(stats.todaySavedSec / 3600).toFixed(1)} h`;
+      badge.textContent = `${stats.todayEntries.length} bloques · ${stats.todaySavedHours.toFixed(1)} h`;
       renderLogRows(document.getElementById("today-logs-list"), stats.todayKey, stats.todayEntries, true);
     }
 
@@ -1931,26 +2460,42 @@ service cloud.firestore {
         return;
       }
       const safeDay = escapeHtml(dayKey);
-      container.innerHTML = entries.map(e => {
+      const total = entries.length;
+      container.innerHTML = entries.map((e, idx) => {
         const safeId = escapeHtml(e.id);
+        const blockNum = total - idx;
+        const out = e.outcome === "done" ? "done" : e.outcome === "wip" ? "wip" : "";
+        const outcomeLabel = out === "done" ? "✓ Logrado" : out === "wip" ? "↻ En progreso" : "○ Resultado";
+        const outcomeClass = out === "done"
+          ? "bg-[#A9FF85]/16 border-[#A9FF85]/40 text-[#BFFF9F]"
+          : out === "wip"
+            ? "bg-[#4DE8D4]/14 border-[#4DE8D4]/38 text-[#9FFBF0]"
+            : "bg-white/[0.04] border-white/10 text-[#8EB2B2] hover:text-white";
         return `
           <div class="glass-sub rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2.5 ${editable ? "hover:border-[#74F4B7]/30 transition-colors" : ""}">
-            <div ${editable ? `data-action="edit" data-day="${safeDay}" data-id="${safeId}" role="button" tabindex="0" title="Toca para editar fase o nota"` : ""}
+            <div ${editable ? `data-action="edit" data-day="${safeDay}" data-id="${safeId}" role="button" tabindex="0" title="Toca para editar fase, entregable o resultado"` : ""}
               class="min-w-0 flex-1 ${editable ? "cursor-pointer" : ""}">
-              <div class="flex items-center gap-2 flex-wrap">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-black/40 border border-white/10 text-[#CFE8E4] tabular-nums">#${blockNum}</span>
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#36C8C4]/15 text-[#8BF5D6] border border-[#74F4B7]/30">${escapeHtml(e.phaseTitle)}</span>
                 <span class="text-[11px] font-medium text-[#8EB2B2] tabular-nums">${escapeHtml(e.time)} · +${Number(e.minutes) || 30} min</span>
+                ${!editable && out ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${outcomeClass}">${outcomeLabel}</span>` : ""}
               </div>
               ${e.note ? `<p class="text-xs text-white/95 mt-1 truncate">${escapeHtml(e.note)}</p>` : ""}
             </div>
             ${editable ? `
               <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-action="outcome" data-day="${safeDay}" data-id="${safeId}"
+                  title="Cambiar estado del entregable (Logrado / En progreso)"
+                  class="hidden sm:inline-flex items-center text-[10px] font-semibold px-2 py-1 rounded-full border transition ${outcomeClass}">
+                  ${outcomeLabel}
+                </button>
                 <button type="button" data-action="edit" data-day="${safeDay}" data-id="${safeId}" title="Editar registro" aria-label="Editar registro"
                   class="w-7 h-7 rounded-full flex items-center justify-center text-[#8EB2B2] hover:text-[#74F4B7] hover:bg-white/10 transition">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
                 </button>
                 <button type="button" data-action="delete" data-day="${safeDay}" data-id="${safeId}"
-                  class="text-[11px] font-semibold text-[#8EB2B2] hover:text-[#FF5A5F] px-2.5 py-1 rounded-full hover:bg-[#FF5A5F]/15 transition">
+                  class="text-[11px] font-semibold text-[#8EB2B2] hover:text-[#FF5A5F] px-2 py-1 rounded-full hover:bg-[#FF5A5F]/15 transition">
                   Borrar
                 </button>
               </div>
@@ -1960,7 +2505,6 @@ service cloud.firestore {
       }).join("");
     }
 
-    // Event delegation for edit/delete inside log containers
     function bindLogContainerEvents(container) {
       if (!container) return;
       container.addEventListener("click", (e) => {
@@ -1969,6 +2513,7 @@ service cloud.firestore {
         const { action, day, id } = target.dataset;
         if (action === "delete") window.deleteEntry(day, id);
         else if (action === "edit") window.openEditEntryModal(day, id);
+        else if (action === "outcome") window.cycleEntryOutcome(day, id);
       });
       container.addEventListener("keydown", (e) => {
         if (e.key !== "Enter" && e.key !== " ") return;
@@ -1991,10 +2536,10 @@ service cloud.firestore {
       const carryBadge = document.getElementById("carryover-badge");
       if (stats.carryoverHours <= 0.001) {
         carryBadge.textContent = "Semana al día";
-        carryBadge.className = "text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#A9FF85]/16 border border-[#A9FF85]/35 text-[#A9FF85] shrink-0";
+        carryBadge.className = "text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#A9FF85]/16 border border-[#A9FF85]/35 text-[#A9FF85] hover:brightness-110 transition shrink-0 cursor-pointer";
       } else {
-        carryBadge.textContent = `Pendiente dom: ${stats.carryoverHours.toFixed(1)} h`;
-        carryBadge.className = "text-[11px] font-semibold px-2.5 py-1 rounded-full glass-sub text-[#CFE8E4] shrink-0";
+        carryBadge.textContent = `Pendiente dom: ${stats.carryoverHours.toFixed(1)} h ▾`;
+        carryBadge.className = "text-[11px] font-semibold px-2.5 py-1 rounded-full glass-sub text-[#CFE8E4] hover:bg-white/10 transition shrink-0 cursor-pointer";
       }
 
       document.getElementById("stat-days-met").textContent = `${stats.daysMeetingGoal} / 6`;
@@ -2004,12 +2549,11 @@ service cloud.firestore {
       document.getElementById("completed-weeks-num").textContent = String(state.completedWeeks);
       document.getElementById("completed-weeks-label").textContent = state.completedWeeks === 1 ? "semana" : "semanas";
 
-      // Reset week button hierarchy: subtle secondary Mon–Sat; bright mint on Sunday or >= 36 h
       const resetWeekBtn = document.getElementById("btn-reset-week");
       const resetWeekHint = document.getElementById("completed-weeks-hint");
-      const isSunday = todayKey === "sun";
+      const isSundayToday = todayKey === "sun";
       const goalReached = stats.weeklyHours >= WEEK_GOAL_HOURS;
-      const highlightReset = isSunday || goalReached;
+      const highlightReset = isSundayToday || goalReached;
       if (resetWeekBtn) {
         resetWeekBtn.className = highlightReset
           ? "accent-mint-bg text-[#061810] font-bold text-sm px-5 py-3 rounded-full active:scale-95 transition"
@@ -2018,36 +2562,44 @@ service cloud.firestore {
       if (resetWeekHint) {
         resetWeekHint.textContent = goalReached
           ? "¡Meta semanal alcanzada! Listo para cerrar tu semana"
-          : isSunday
+          : isSundayToday
             ? "Es domingo: cierra tu ciclo cuando termines tus bloques"
             : "Se destaca el domingo o al cumplir las 36.0 h";
       }
 
-      // Persistent day strip — zero flicker!
       ensureDayPillsBuilt();
       const strip = document.getElementById("day-pills");
-      DAYS.forEach(d => {
+      DAYS.forEach((d, idx) => {
         const btn = strip.querySelector(`button[data-day-key="${d.key}"]`);
         if (!btn) return;
+        const dayObj = state.days[d.key];
         const isSelected = d.key === state.selectedDayKey;
         const isToday = d.key === todayKey;
-        const hasLogs = state.days[d.key].entries.length > 0;
+        const hasLogs = dayObj.entries.length > 0;
+        const isClosed = Boolean(dayObj.closed && d.key !== "sun");
+        const dayHrs = dayObj.entries.reduce((acc, e) => acc + (Number(e.minutes) || 30) / 60, 0);
 
         btn.className = `relative z-10 min-h-[50px] py-2 px-1 rounded-full flex flex-col items-center justify-center transition-colors ${isSelected ? "text-white font-bold" : "text-[#8EB2B2] hover:text-white font-medium"}`;
         btn.setAttribute("aria-pressed", String(isSelected));
         btn.setAttribute("aria-current", isToday ? "date" : "false");
 
-        const todayTag = btn.querySelector("[data-role='today-tag']");
+        const tag = btn.querySelector("[data-role='tag']");
         const dot = btn.querySelector("[data-role='dot']");
-        if (todayTag && dot) {
+        if (tag && dot) {
           if (isToday) {
-            todayTag.classList.remove("hidden");
-            todayTag.className = `text-[9px] font-bold uppercase tracking-wider leading-none ${isSelected ? "text-[#E7FFF2]" : "text-[#A9FF85]"}`;
+            tag.textContent = "Hoy";
+            tag.classList.remove("hidden");
+            tag.className = `text-[9px] font-bold uppercase tracking-wider leading-none ${isSelected ? "text-[#E7FFF2]" : "text-[#A9FF85]"}`;
+            dot.classList.add("hidden");
+          } else if (isClosed) {
+            tag.textContent = "Cerr.";
+            tag.classList.remove("hidden");
+            tag.className = `text-[8px] font-bold uppercase tracking-wider leading-none ${dayHrs >= DAILY_GOAL_HOURS ? "text-[#A9FF85]" : (isSelected ? "text-[#FFE3A3]" : "text-amber-300")}`;
             dot.classList.add("hidden");
           } else {
-            todayTag.classList.add("hidden");
+            tag.classList.add("hidden");
             dot.classList.remove("hidden");
-            dot.className = `w-1.5 h-1.5 rounded-full ${hasLogs ? "bg-[#4ADBC7]" : "bg-transparent"}`;
+            dot.className = `w-1.5 h-1.5 rounded-full ${hasLogs ? "bg-[#4ADBC7]" : (idx < stats.todayIdx && d.key !== "sun" ? "bg-white/20" : "bg-transparent")}`;
           }
         }
       });
@@ -2058,9 +2610,12 @@ service cloud.firestore {
       }
 
       const selObj = DAYS.find(d => d.key === state.selectedDayKey) || DAYS[0];
+      const selIdx = DAYS.findIndex(d => d.key === selObj.key);
+      const selDayState = state.days[selObj.key];
       const isSelectedToday = selObj.key === todayKey;
-      const selEntries = state.days[selObj.key].entries;
-      const selHours = selEntries.reduce((acc, e) => acc + (e.minutes || 30) / 60, 0);
+      const isSelectedSun = selObj.key === "sun";
+      const selEntries = selDayState.entries;
+      const selHours = selEntries.reduce((acc, e) => acc + (Number(e.minutes) || 30) / 60, 0);
 
       document.getElementById("sel-day-badge").textContent = selObj.dayNum;
       const modeBadge = document.getElementById("sel-day-mode-badge");
@@ -2074,12 +2629,74 @@ service cloud.firestore {
         }
       }
 
+      // Day closure state badge (distinguishes Cerrado vs Sin uso vs Sin cerrar vs Próximo)
+      const stateBadge = document.getElementById("sel-day-state-badge");
+      const reasonTag = document.getElementById("sel-day-reason-tag");
+      if (stateBadge) {
+        if (!isSelectedSun && selDayState.closed) {
+          const deficit = Math.max(0, DAILY_GOAL_HOURS - selHours);
+          stateBadge.classList.remove("hidden");
+          if (deficit > 0) {
+            stateBadge.textContent = `Cerrado · +${deficit.toFixed(1)} h → dom`;
+            stateBadge.className = "text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-200";
+          } else {
+            stateBadge.textContent = "Cerrado · Meta";
+            stateBadge.className = "text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-[#A9FF85]/16 border border-[#A9FF85]/35 text-[#A9FF85]";
+          }
+        } else if (!isSelectedSun && !isSelectedToday && selIdx < stats.todayIdx) {
+          stateBadge.classList.remove("hidden");
+          if (selEntries.length === 0) {
+            stateBadge.textContent = "Sin uso";
+            stateBadge.className = "text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/12 text-[#8EB2B2]";
+          } else {
+            stateBadge.textContent = "Sin cerrar";
+            stateBadge.className = "text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-[#4DE8D4]/12 border border-[#4DE8D4]/30 text-[#9CFBF0]";
+          }
+        } else if (isSelectedSun) {
+          stateBadge.classList.remove("hidden");
+          if (stats.recoveryTargetHours <= 0) {
+            stateBadge.textContent = "Día libre";
+            stateBadge.className = "text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-[#A9FF85]/15 border border-[#A9FF85]/35 text-[#A9FF85]";
+          } else if (stats.carryoverHours <= 0.001) {
+            stateBadge.textContent = "Semana al día";
+            stateBadge.className = "text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-[#A9FF85]/16 border border-[#A9FF85]/35 text-[#A9FF85]";
+          } else {
+            stateBadge.textContent = `Faltan ${stats.carryoverHours.toFixed(1)} h`;
+            stateBadge.className = "text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-200";
+          }
+        } else {
+          stateBadge.classList.add("hidden");
+        }
+      }
+
+      if (reasonTag) {
+        if (!isSelectedSun && selDayState.closed && selDayState.closeReason) {
+          reasonTag.textContent = `Causa: ${selDayState.closeReason}`;
+          reasonTag.classList.remove("hidden");
+        } else {
+          reasonTag.classList.add("hidden");
+        }
+      }
+
       const addManualBtn = document.getElementById("btn-add-manual-block");
       if (addManualBtn) addManualBtn.classList.toggle("hidden", !isSelectedToday);
 
       document.getElementById("sel-day-title").textContent = selObj.full;
-      document.getElementById("sel-day-hours").textContent = `${selHours.toFixed(1)} / 6.0 h`;
-      document.getElementById("sel-day-bar").style.width = `${Math.min(100, (selHours / 6) * 100)}%`;
+
+      // Dynamic Sunday goal bar!
+      if (isSelectedSun) {
+        const goal = stats.recoveryTargetHours;
+        document.getElementById("sel-day-hours").textContent = goal > 0
+          ? `${selHours.toFixed(1)} / ${goal.toFixed(1)} h`
+          : `${selHours.toFixed(1)} h extra`;
+        document.getElementById("sel-day-bar").style.width = goal > 0
+          ? `${Math.min(100, (selHours / goal) * 100)}%`
+          : (selHours > 0 ? "100%" : "0%");
+      } else {
+        document.getElementById("sel-day-hours").textContent = `${selHours.toFixed(1)} / 6.0 h`;
+        document.getElementById("sel-day-bar").style.width = `${Math.min(100, (selHours / DAILY_GOAL_HOURS) * 100)}%`;
+      }
+
       renderLogRows(document.getElementById("sel-day-logs"), selObj.key, selEntries, isSelectedToday);
 
       const maxPhaseH = Math.max(1, ...stats.phaseHours);
@@ -2137,8 +2754,251 @@ service cloud.firestore {
       if (state.activeTab === "work") renderWorkView();
       else renderProgressView();
       refreshSyncModalContent();
+      if (!document.getElementById("carryover-modal")?.classList.contains("hidden")) {
+        renderCarryoverModalContent();
+      }
     }
 
+    // ---- End Day / Reopen / Close Week Logic ----
+    function refreshCloseDayModalContent() {
+      const stats = computeStats();
+      const elapsed = stats.activeBlockElapsed;
+      const hasMidBlock = elapsed > 60;
+      const midBox = document.getElementById("close-day-midblock-box");
+      if (midBox) midBox.classList.toggle("hidden", !hasMidBlock);
+      if (hasMidBlock) {
+        document.getElementById("close-day-midblock-time").textContent = fmtMMSS(elapsed);
+        const btnDisc = document.getElementById("midblock-btn-discard");
+        const btnComp = document.getElementById("midblock-btn-complete");
+        if (btnDisc) {
+          btnDisc.className = closeDayMidChoice === "discard"
+            ? "text-left rounded-xl p-2.5 text-xs border border-[#74F4B7]/55 bg-[#74F4B7]/14 transition"
+            : "text-left rounded-xl p-2.5 text-xs border border-white/10 glass-sub hover:bg-white/10 transition";
+        }
+        if (btnComp) {
+          btnComp.className = closeDayMidChoice === "complete"
+            ? "text-left rounded-xl p-2.5 text-xs border border-[#A9FF85]/55 bg-[#A9FF85]/16 transition"
+            : "text-left rounded-xl p-2.5 text-xs border border-white/10 glass-sub hover:bg-white/10 transition";
+        }
+      }
+
+      const projectedHours = stats.todaySavedHours + (hasMidBlock && closeDayMidChoice === "complete" ? 0.5 : 0);
+      const projectedShortfall = Math.max(0, DAILY_GOAL_HOURS - projectedHours);
+      const todayObj = DAYS.find(d => d.key === stats.todayKey);
+
+      document.getElementById("close-day-title").textContent = `Terminar ${todayObj.full}`;
+      const sumText = document.getElementById("close-day-summary-text");
+      const sumSub = document.getElementById("close-day-summary-sub");
+      if (projectedShortfall <= 0.001) {
+        sumText.innerHTML = `¡Meta cumplida! Registraste <strong class="text-[#A9FF85] tabular-nums">${projectedHours.toFixed(1)} h</strong> · <strong class="text-[#A9FF85]">0.0 h</strong> pasan al domingo.`;
+        sumSub.textContent = "Excelente jornada. Si quieres hacer bloques extra más tarde, podrás pulsar «Reabrir día».";
+      } else {
+        sumText.innerHTML = `Hoy registraste <strong class="text-white tabular-nums">${projectedHours.toFixed(1)} h</strong> · <strong class="text-amber-300 tabular-nums">${projectedShortfall.toFixed(1)} h</strong> pasan al domingo.`;
+        sumSub.textContent = "Si cierras temprano por error, el botón cambiará a «Reabrir día» para que nunca quedes bloqueado.";
+      }
+
+      const reasonBox = document.getElementById("close-day-reason-box");
+      if (reasonBox) reasonBox.classList.toggle("hidden", projectedShortfall <= 0.001);
+      const chipsWrap = document.getElementById("close-day-reason-chips");
+      if (chipsWrap) {
+        chipsWrap.innerHTML = CLOSE_REASONS.map(r => {
+          const active = closeDayReason === r;
+          return `<button type="button" onclick="window.setCloseDayReason('${escapeHtml(r)}')"
+            class="px-3 py-1.5 rounded-full text-[11px] font-semibold border transition active:scale-95 ${active
+              ? "bg-[#74F4B7]/20 border-[#74F4B7]/55 text-[#B9FFDD]"
+              : "glass-sub border-white/12 text-[#A9CBC8] hover:text-white"}">${escapeHtml(r)}</button>`;
+        }).join("");
+      }
+
+      const projectedTotalRaw = stats.rawCarryoverHours + (stats.todayClosed ? 0 : projectedShortfall);
+      const capTip = document.getElementById("close-day-cap-tip");
+      if (capTip) capTip.classList.toggle("hidden", !(projectedTotalRaw > RECOVERY_CAP_HOURS && !state.recoveryCapEnabled));
+    }
+
+    window.handleEndDayButton = () => {
+      const todayKey = getTodayKey();
+      if (todayKey === "sun") {
+        window.openResetWeekConfirm();
+        return;
+      }
+      if (state.days[todayKey].closed) {
+        reopenDayObject(todayKey);
+        save(true, true, true);
+        renderAll();
+        showToast("Día reabierto · Ya puedes sumar más bloques");
+        return;
+      }
+      closeDayMidChoice = "discard";
+      closeDayReason = "";
+      refreshCloseDayModalContent();
+      const m = document.getElementById("close-day-modal");
+      m.classList.remove("hidden"); m.classList.add("flex");
+    };
+
+    window.closeCloseDayModal = () => {
+      const m = document.getElementById("close-day-modal");
+      m.classList.add("hidden"); m.classList.remove("flex");
+    };
+
+    window.setCloseDayMidChoice = (choice) => {
+      closeDayMidChoice = choice === "complete" ? "complete" : "discard";
+      refreshCloseDayModalContent();
+    };
+
+    window.setCloseDayReason = (reason) => {
+      closeDayReason = closeDayReason === reason ? "" : reason;
+      refreshCloseDayModalContent();
+    };
+
+    window.confirmCloseDay = () => {
+      const todayKey = getTodayKey();
+      if (todayKey === "sun") {
+        window.closeCloseDayModal();
+        window.openResetWeekConfirm();
+        return;
+      }
+      const elapsed = getActiveBlockElapsedSec();
+      if (elapsed > 60 && closeDayMidChoice === "complete") {
+        saveEntry(todayKey, state.activePhaseIdx, state.currentNote, Date.now());
+        trackEvent("slax_block_completed", { phase_num: state.activePhaseIdx + 1, source: "close_day" });
+        state.currentNote = "";
+        const noteInput = document.getElementById("block-note-input");
+        if (noteInput) noteInput.value = "";
+      }
+
+      // Stop active timer / break cleanly on close
+      state.status = "idle";
+      state.timerEndMs = null;
+      state.remainingWhenPausedSec = BLOCK_SEC;
+
+      const hrs = state.days[todayKey].entries.reduce((acc, e) => acc + (Number(e.minutes) || 30) / 60, 0);
+      const deficit = Math.max(0, DAILY_GOAL_HOURS - hrs);
+      state.days[todayKey].closed = true;
+      state.days[todayKey].closedAt = Date.now();
+      state.days[todayKey].carryoverHours = deficit;
+      state.days[todayKey].closeReason = deficit > 0 ? closeDayReason : "";
+
+      window.closeCloseDayModal();
+      save(true, true, true);
+      renderAll();
+      showToast(deficit > 0
+        ? `Día cerrado · ${deficit.toFixed(1)} h pasan al domingo`
+        : "Día cerrado · ¡Meta diaria cumplida!");
+    };
+
+    // ---- Carryover Breakdown Modal ----
+    function renderCarryoverModalContent() {
+      const stats = computeStats();
+      const list = document.getElementById("carryover-breakdown-list");
+      if (list) {
+        list.innerHTML = stats.carryoverBreakdown.map(row => {
+          let badgeClass = "bg-white/[0.06] text-[#8EB2B2]";
+          let rightTxt = `${row.hrs.toFixed(1)} / 6.0 h`;
+          if (row.closed && row.deficit > 0) {
+            badgeClass = "bg-amber-400/16 text-amber-200 border border-amber-400/35";
+            rightTxt = `+${row.deficit.toFixed(1)} h → dom`;
+          } else if (row.closed && row.deficit <= 0) {
+            badgeClass = "bg-[#A9FF85]/16 text-[#A9FF85] border border-[#A9FF85]/35";
+            rightTxt = "Meta cumplida";
+          } else if (row.statusLabel === "Sin cerrar") {
+            badgeClass = "bg-[#4DE8D4]/12 text-[#9CFBF0] border border-[#4DE8D4]/30";
+            rightTxt = `${row.hrs.toFixed(1)} h (abierto)`;
+          } else if (row.statusLabel === "Sin uso") {
+            badgeClass = "bg-white/[0.05] text-[#8EB2B2]";
+            rightTxt = "Sin uso";
+          }
+          return `
+            <div class="glass-sub rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0">
+                <div class="font-bold text-white flex items-center gap-2">
+                  <span>${row.full}</span>
+                  ${row.reason ? `<span class="text-[10px] font-medium text-[#A9CBC8] truncate">· ${escapeHtml(row.reason)}</span>` : ""}
+                </div>
+                <div class="text-[10px] text-[#8EB2B2] mt-0.5 tabular-nums">${row.hrs.toFixed(1)} h registradas · ${row.statusLabel}</div>
+              </div>
+              <span class="text-[10px] font-bold px-2.5 py-1 rounded-full shrink-0 tabular-nums ${badgeClass}">${rightTxt}</span>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const rawEl = document.getElementById("cb-raw-total");
+      const sunEl = document.getElementById("cb-sun-worked");
+      const netEl = document.getElementById("cb-net-total");
+      if (rawEl) {
+        rawEl.textContent = stats.excessAboveCapHours > 0
+          ? `${stats.rawCarryoverHours.toFixed(1)} h (tope ${RECOVERY_CAP_HOURS}.0 h)`
+          : `${stats.rawCarryoverHours.toFixed(1)} h`;
+      }
+      if (sunEl) sunEl.textContent = `−${stats.sundayWorkedHours.toFixed(1)} h`;
+      if (netEl) netEl.textContent = stats.carryoverHours <= 0.001 ? "0.0 h · ¡Al día!" : `${stats.carryoverHours.toFixed(1)} h`;
+
+      const capBtn = document.getElementById("btn-toggle-cap");
+      if (capBtn) {
+        capBtn.textContent = state.recoveryCapEnabled ? "Activo (8.0 h)" : "Desactivado";
+        capBtn.className = state.recoveryCapEnabled
+          ? "shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold accent-mint-bg text-[#061810] transition active:scale-95"
+          : "shrink-0 px-3 py-1.5 rounded-full text-[11px] font-semibold glass-sub border border-white/15 text-[#CFE8E4] hover:bg-white/10 transition active:scale-95";
+      }
+    }
+
+    window.openCarryoverModal = () => {
+      renderCarryoverModalContent();
+      const m = document.getElementById("carryover-modal");
+      m.classList.remove("hidden"); m.classList.add("flex");
+    };
+    window.closeCarryoverModal = () => {
+      const m = document.getElementById("carryover-modal");
+      m.classList.add("hidden"); m.classList.remove("flex");
+    };
+    window.toggleRecoveryCap = () => {
+      state.recoveryCapEnabled = !state.recoveryCapEnabled;
+      save(true, true);
+      renderAll();
+      showToast(state.recoveryCapEnabled
+        ? "Tope sano activado (máx. 8.0 h en domingo)"
+        : "Tope sano desactivado (pendiente real completo)");
+    };
+
+    // ---- Packaging Drawer & Quick Break Toggle ----
+    window.togglePackagingDrawer = () => {
+      state.packagingOpen = !state.packagingOpen;
+      renderPackagingUI();
+    };
+    window.openPackagingDrawer = () => {
+      state.packagingOpen = true;
+      renderPackagingUI();
+      setTimeout(() => document.getElementById("pkg-thumbnail-input")?.focus(), 40);
+    };
+    window.toggleQuickLogSkipBreak = () => {
+      state.quickLogSkipBreak = !state.quickLogSkipBreak;
+      save(true, true);
+      renderWorkView();
+      showToast(state.quickLogSkipBreak
+        ? "+30m ahora guarda sin abrir Pausa activa"
+        : "+30m ahora abre Pausa activa automáticamente");
+    };
+
+    window.setLastBreakOutcome = (outcome) => {
+      const entry = getBreakEntryObj();
+      if (!entry) return;
+      entry.outcome = entry.outcome === outcome ? "" : outcome;
+      save(true, true, true);
+      refreshBreakOutcomeButtons();
+      if (state.activeTab === "work") renderWorkView();
+      else renderProgressView();
+    };
+
+    window.cycleEntryOutcome = (dayKey, entryId) => {
+      if (dayKey !== getTodayKey()) return;
+      const entry = state.days[dayKey]?.entries.find(e => e.id === entryId);
+      if (!entry) return;
+      entry.outcome = entry.outcome === "" ? "done" : entry.outcome === "done" ? "wip" : "";
+      save(true, true, true);
+      renderAll();
+    };
+
+    // ---- Firebase Diagnostic Actions ----
     window.openSyncModal = () => {
       refreshSyncModalContent();
       const m = document.getElementById("sync-modal");
@@ -2182,7 +3042,6 @@ service cloud.firestore {
     window.switchTab = (tab) => {
       state.activeTab = tab;
       if (tab === "progress") {
-        // Always land on Today when entering Progreso
         state.selectedDayKey = getTodayKey();
         pillMemory["day-pill-thumb"] = null;
       }
@@ -2209,16 +3068,20 @@ service cloud.firestore {
     window.toggleTimer = () => {
       ensureAudioEngine();
       if (state.status === "break" || state.status === "break_paused") return;
+      const todayKey = getTodayKey();
+      let reopenedMsg = false;
       if (state.status === "running") {
         state.remainingWhenPausedSec = getRemainingSec();
         state.timerEndMs = null;
         state.status = "paused";
       } else {
+        if (reopenDayObject(todayKey)) reopenedMsg = true;
         state.timerEndMs = Date.now() + getRemainingSec() * 1000;
         state.status = "running";
       }
       save(true, true);
-      renderDialAndStatus();
+      renderAll();
+      if (reopenedMsg) showToast("Día reabierto · Temporizador en marcha");
     };
 
     function executeResetCurrentBlock() {
@@ -2231,8 +3094,7 @@ service cloud.firestore {
     }
 
     window.requestResetCurrentBlock = () => {
-      const hasProgress = state.status === "running" || state.status === "paused";
-      const elapsedSec = hasProgress ? Math.max(0, BLOCK_SEC - getRemainingSec()) : 0;
+      const elapsedSec = getActiveBlockElapsedSec();
       if (elapsedSec > 60) {
         document.getElementById("reset-block-elapsed-text").textContent = fmtMMSS(elapsedSec);
         const m = document.getElementById("confirm-reset-block-modal");
@@ -2256,22 +3118,43 @@ service cloud.firestore {
       const prevSnapshot = {
         status: state.status,
         remainingSec: getRemainingSec(),
-        note: state.currentNote
+        note: state.currentNote,
+        dayClosed: Boolean(state.days[todayKey].closed),
+        dayClosedAt: state.days[todayKey].closedAt,
+        dayCarryover: state.days[todayKey].carryoverHours,
+        dayReason: state.days[todayKey].closeReason
       };
-      const created = saveEntry(todayKey, state.activePhaseIdx, state.currentNote, Date.now());
+      const { entry: created, wasClosed } = saveEntry(todayKey, state.activePhaseIdx, state.currentNote, Date.now());
+      lastBreakEntryId = created.id;
       trackEvent("slax_block_completed", { phase_num: state.activePhaseIdx + 1, source: "quick_complete" });
       state.currentNote = "";
       const noteInput = document.getElementById("block-note-input");
       if (noteInput) noteInput.value = "";
-      state.status = "break";
-      state.timerEndMs = Date.now() + BREAK_SEC * 1000;
-      state.remainingWhenPausedSec = BREAK_SEC;
+
+      if (state.quickLogSkipBreak) {
+        state.status = "idle";
+        state.timerEndMs = null;
+        state.remainingWhenPausedSec = BLOCK_SEC;
+      } else {
+        state.status = "break";
+        state.timerEndMs = Date.now() + BREAK_SEC * 1000;
+        state.remainingWhenPausedSec = BREAK_SEC;
+        playChime(false);
+      }
+
       save(true, true, true);
-      playChime(false);
       renderAll();
 
-      showToast("Bloque de 30 min guardado · Pausa activa", () => {
+      const msg = state.quickLogSkipBreak
+        ? (wasClosed ? "Día reabierto · +30 min guardados (sin pausa)" : "+30 min guardados (sin pausa)")
+        : (wasClosed ? "Día reabierto · Bloque guardado · Pausa activa" : "Bloque de 30 min guardado · Pausa activa");
+
+      showToast(msg, () => {
         state.days[todayKey].entries = state.days[todayKey].entries.filter(e => e.id !== created.id);
+        state.days[todayKey].closed = prevSnapshot.dayClosed;
+        state.days[todayKey].closedAt = prevSnapshot.dayClosedAt;
+        state.days[todayKey].carryoverHours = prevSnapshot.dayCarryover;
+        state.days[todayKey].closeReason = prevSnapshot.dayReason;
         state.currentNote = prevSnapshot.note;
         if (noteInput) noteInput.value = prevSnapshot.note;
         state.status = prevSnapshot.status === "break" ? "idle" : prevSnapshot.status;
@@ -2310,7 +3193,7 @@ service cloud.firestore {
     };
 
     window.openEditEntryModal = (dayKey, entryId) => {
-      if (dayKey !== getTodayKey()) return; // Read-only guard
+      if (dayKey !== getTodayKey()) return;
       const entry = state.days[dayKey]?.entries.find(e => e.id === entryId);
       if (!entry) return;
       editingEntryRef = { dayKey, entryId };
@@ -2319,6 +3202,7 @@ service cloud.firestore {
       phaseSel.value = String(entry.phaseIdx ?? 0);
       const noteInput = document.getElementById("edit-entry-note");
       noteInput.value = entry.note || "";
+      document.getElementById("edit-entry-outcome").value = entry.outcome || "";
       document.getElementById("edit-entry-meta").textContent = `${entry.time} · +${Number(entry.minutes) || 30} min`;
       const m = document.getElementById("edit-entry-modal");
       m.classList.remove("hidden"); m.classList.add("flex");
@@ -2340,6 +3224,8 @@ service cloud.firestore {
       entry.phaseIdx = phase.id;
       entry.phaseTitle = `${phase.num}. ${phase.title}`;
       entry.note = (document.getElementById("edit-entry-note").value || "").trim();
+      const out = document.getElementById("edit-entry-outcome").value;
+      entry.outcome = (out === "done" || out === "wip") ? out : "";
       window.closeEditEntryModal();
       save(true, true, true);
       renderAll();
@@ -2347,7 +3233,7 @@ service cloud.firestore {
     };
 
     window.deleteEntry = (dayKey, entryId) => {
-      if (dayKey !== getTodayKey()) return; // Read-only guard
+      if (dayKey !== getTodayKey()) return;
       const list = state.days[dayKey]?.entries || [];
       const idx = list.findIndex(e => e.id === entryId);
       if (idx === -1) return;
@@ -2365,12 +3251,12 @@ service cloud.firestore {
 
     window.addManualBlockToSelectedDay = () => {
       const todayKey = getTodayKey();
-      if (state.selectedDayKey !== todayKey) return; // Read-only guard
-      const created = saveEntry(todayKey, state.activePhaseIdx, "Registro manual", Date.now());
+      if (state.selectedDayKey !== todayKey) return;
+      const { entry: created, wasClosed } = saveEntry(todayKey, state.activePhaseIdx, "Registro manual", Date.now());
       trackEvent("slax_block_completed", { phase_num: state.activePhaseIdx + 1, source: "manual" });
       save(true, true, true);
       renderAll();
-      showToast("+30 min añadidos a hoy", () => {
+      showToast(wasClosed ? "Día reabierto · +30 min añadidos a hoy" : "+30 min añadidos a hoy (sin pausa)", () => {
         state.days[todayKey].entries = state.days[todayKey].entries.filter(e => e.id !== created.id);
         save(true, true, true);
         renderAll();
@@ -2406,6 +3292,13 @@ service cloud.firestore {
     };
 
     window.openResetWeekConfirm = () => {
+      const stats = computeStats();
+      const summaryEl = document.getElementById("confirm-reset-summary");
+      if (summaryEl) {
+        summaryEl.innerHTML = stats.carryoverHours <= 0.001
+          ? `Esta semana registraste <strong class="text-white tabular-nums">${stats.weeklyHours.toFixed(1)} h</strong> y dejaste el saldo <strong class="text-[#A9FF85]">al día</strong>. Se sumará <strong class="text-white">+1</strong> a tus semanas completadas y arrancará tu próximo ciclo.`
+          : `Esta semana registraste <strong class="text-white tabular-nums">${stats.weeklyHours.toFixed(1)} h</strong> (quedaron <strong class="text-amber-300 tabular-nums">${stats.carryoverHours.toFixed(1)} h</strong> pendientes). Se sumará <strong class="text-white">+1</strong> a tus semanas completadas y se limpiará la semana para empezar de cero.`;
+      }
       const m = document.getElementById("confirm-reset-modal");
       m.classList.remove("hidden"); m.classList.add("flex");
     };
@@ -2441,8 +3334,20 @@ service cloud.firestore {
 
     document.getElementById("project-title-input").addEventListener("input", (e) => {
       state.projectTitle = e.target.value;
+      renderPackagingUI();
       save(true, false);
     });
+    document.getElementById("pkg-thumbnail-input").addEventListener("input", (e) => {
+      state.packagingThumbnail = e.target.value;
+      renderPackagingUI();
+      save(true, false);
+    });
+    document.getElementById("pkg-hook-input").addEventListener("input", (e) => {
+      state.packagingHook = e.target.value;
+      renderPackagingUI();
+      save(true, false);
+    });
+
     const noteEl = document.getElementById("block-note-input");
     noteEl.value = state.currentNote;
     noteEl.addEventListener("input", (e) => {
@@ -2462,111 +3367,4 @@ service cloud.firestore {
         window.closeResetBlockConfirm();
         window.closeResetWeekConfirm();
         window.closeSyncModal();
-        window.closeWeekCelebration();
-        return;
-      }
-      if (e.code === "Space" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName) && !isAnySecondaryModalOpen()) {
-        e.preventDefault();
-        window.toggleTimer();
-      }
-    });
-
-    ["visibilitychange", "focus", "pageshow"].forEach(evt => {
-      window.addEventListener(evt, () => {
-        checkTimerTransitions();
-        renderDialAndStatus();
-        syncFullscreenState();
-      });
-    });
-
-    ["fullscreenchange", "webkitfullscreenchange"].forEach(evt => {
-      document.addEventListener(evt, () => { syncFullscreenState(); });
-    });
-
-    window.addEventListener("resize", () => {
-      syncFullscreenState();
-      if (state.activeTab === "work") {
-        syncPillThumb("step-pills-track", "step-pill-thumb", document.querySelector(`[data-step-idx="${state.activePhaseIdx}"]`), true);
-      } else {
-        syncPillThumb("day-pills", "day-pill-thumb", document.querySelector(`[data-day-key="${state.selectedDayKey}"]`), false);
-      }
-    });
-
-    window.slaxFirebase = {
-      app,
-      db,
-      forceSync: () => pushToCloud(false),
-      pull: () => pullFromServer(),
-      diagnose: () => diagnoseFirestore(false),
-      getStatus: () => ({ ...syncStatus })
-    };
-
-    if (stateDocRef) {
-      connectTimeoutId = setTimeout(() => {
-        if (!hasInitialRemoteSync && syncStatus.mode === "connecting") diagnoseFirestore(true);
-      }, 5500);
-
-      onSnapshot(
-        stateDocRef,
-        (docSnap) => {
-          if (docSnap.metadata.hasPendingWrites || docSnap.metadata.fromCache) return;
-          if (connectTimeoutId) { clearTimeout(connectTimeoutId); connectTimeoutId = null; }
-
-          if (!docSnap.exists()) {
-            hasInitialRemoteSync = true;
-            state.updatedAt = state.updatedAt || Date.now();
-            saveLocalOnly();
-            pushToCloud(false);
-            return;
-          }
-
-          const remote = docSnap.data();
-          if (remote.sourceClientId === CLIENT_ID) {
-            updateSyncUI("synced", "Sincronizado en tiempo real con Firebase (slax-solutions).", { label: "En la nube", code: "", showRules: false });
-            hasInitialRemoteSync = true;
-            return;
-          }
-
-          const remoteUpdatedAt = typeof remote.updatedAt === "number" ? remote.updatedAt : 0;
-          const localCount = countTotalEntries(state.days);
-          const remoteCount = countTotalEntries(remote.days);
-
-          if (!hasInitialRemoteSync) {
-            hasInitialRemoteSync = true;
-            if (localCount > 0 && remoteCount === 0 && state.updatedAt === 0) {
-              state.updatedAt = Date.now();
-              saveLocalOnly();
-              pushToCloud(false);
-              return;
-            }
-            if (state.updatedAt > remoteUpdatedAt) {
-              pushToCloud(false);
-              return;
-            }
-          }
-
-          if (remoteUpdatedAt >= state.updatedAt) applyRemoteState(remote);
-          updateSyncUI("synced", "Sincronizado en tiempo real con Firebase (slax-solutions).", { label: "En la nube", code: "", showRules: false });
-        },
-        (err) => {
-          if (connectTimeoutId) { clearTimeout(connectTimeoutId); connectTimeoutId = null; }
-          console.warn("Error en la suscripción de Cloud Firestore:", err);
-          const formatted = formatFirestoreError(err);
-          updateSyncUI("error", formatted.message, { label: "Sin sync", code: formatted.code, showRules: formatted.showRules });
-          diagnoseFirestore(true);
-        }
-      );
-    } else {
-      updateSyncUI("error", "Firestore no está disponible en este navegador.", { label: "Sin sync", code: "INIT_FAILED" });
-    }
-
-    syncFullscreenState();
-    checkTimerTransitions();
-    renderAll();
-    setInterval(() => {
-      checkTimerTransitions();
-      renderDialAndStatus();
-    }, 250);
-  </script>
-</body>
-</html>
+        window.closeWeek
