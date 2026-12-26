@@ -41,19 +41,67 @@
       background-image:
         radial-gradient(ellipse 80% 45% at 15% -5%, rgba(110, 123, 255, 0.16), transparent 65%),
         radial-gradient(ellipse 65% 40% at 92% 12%, rgba(110, 123, 255, 0.08), transparent 60%);
+      background-attachment: fixed;
       color: #F5F5F7;
       margin: 0;
       padding: 0;
       overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
       min-height: 100vh;
+      min-height: 100dvh;
+    }
+
+    #app-shell {
+      width: 100%;
+    }
+
+    html:fullscreen,
+    html:-webkit-full-screen {
+      height: 100%;
+      background-color: #05060A;
+    }
+
+    /* Centrado vertical y horizontal seguro en pantalla completa (botón, F11 o pseudo-fullscreen) */
+    html:fullscreen body,
+    html:-webkit-full-screen body,
+    body.is-fullscreen,
+    body.pseudo-fullscreen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-y: auto;
     }
 
     body.pseudo-fullscreen {
       position: fixed;
       inset: 0;
       z-index: 90;
-      overflow-y: auto;
       background-color: #05060A;
+      background-image:
+        radial-gradient(ellipse 80% 45% at 15% -5%, rgba(110, 123, 255, 0.16), transparent 65%),
+        radial-gradient(ellipse 65% 40% at 92% 12%, rgba(110, 123, 255, 0.08), transparent 60%);
+      background-attachment: fixed;
+    }
+
+    html:fullscreen #app-shell,
+    html:-webkit-full-screen #app-shell,
+    body.is-fullscreen #app-shell,
+    body.pseudo-fullscreen #app-shell {
+      margin: auto;
+      padding-top: 1.5rem;
+      padding-bottom: 1.5rem;
+    }
+
+    @media (max-width: 767px) {
+      html:fullscreen #app-shell,
+      html:-webkit-full-screen #app-shell,
+      body.is-fullscreen #app-shell,
+      body.pseudo-fullscreen #app-shell {
+        padding-bottom: 6.5rem;
+      }
     }
 
     /* Accent utilities */
@@ -201,15 +249,15 @@
 <body class="bg-[#05060A] text-[#F5F5F7] antialiased selection:bg-[#6E7BFF]/30">
 
   <!-- Toast notification matching ChikiTracker -->
-  <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-[120] pointer-events-none transition-all duration-300 opacity-0 -translate-y-2">
+  <div id="toast-container" class="fixed top-6 left-1/2 -translate-x-1/2 z-[130] pointer-events-none transition-all duration-300 opacity-0 -translate-y-2 max-w-[92vw]">
     <div class="liquid-pill-bar text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-2">
-      <span id="toast-dot" class="w-2 h-2 rounded-full accent-bg"></span>
-      <span id="toast-msg">Listo</span>
+      <span id="toast-dot" class="w-2 h-2 rounded-full accent-bg shrink-0"></span>
+      <span id="toast-msg" class="truncate">Listo</span>
     </div>
   </div>
 
   <!-- Main Desktop-First Container -->
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-28 md:pb-12">
+  <div id="app-shell" class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-28 md:py-6">
 
     <!-- Top Liquid Glass Header -->
     <header class="liquid-pill-bar rounded-[26px] px-4 py-2.5 mb-5 flex items-center justify-between gap-3">
@@ -225,11 +273,14 @@
           </svg>
         </div>
         <div class="min-w-0">
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-none truncate">SlaxTracker</h1>
-            <button id="sync-status-dot" type="button" onclick="window.showSyncStatus()"
-              class="w-2.5 h-2.5 rounded-full bg-[#6E7BFF] shrink-0 transition-colors cursor-pointer ring-2 ring-white/10 hover:scale-125"
-              title="Conectando con Firebase..." aria-label="Estado de sincronización con Firebase"></button>
+            <button id="sync-status-btn" type="button" onclick="window.openSyncModal()"
+              class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold glass-sub border border-white/10 text-[#C7CAFF] hover:bg-white/10 active:scale-95 transition shrink-0 cursor-pointer"
+              title="Ver estado y diagnóstico de Firebase" aria-label="Estado de sincronización con Firebase">
+              <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-[#6E7BFF] animate-pulse shrink-0"></span>
+              <span id="sync-status-label">Conectando…</span>
+            </button>
           </div>
           <p class="text-[11px] text-[#A1A1A6] mt-0.5 font-medium truncate">Estudio de animación · @Slax_toti</p>
         </div>
@@ -332,9 +383,16 @@
             <span id="work-carryover-label" class="font-bold text-white/90 tabular-nums">0.0 h</span>
           </div>
         </div>
-        <p class="text-[11px] text-center text-[#A1A1A6]/80 -mt-2 hidden lg:block">
-          Atajo: presiona <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-white font-semibold">Espacio</kbd> para iniciar o pausar
-        </p>
+
+        <!-- Shortcut + Test loud sound -->
+        <div class="flex items-center justify-between gap-2 -mt-2 text-[11px] text-[#A1A1A6]/85">
+          <span class="hidden lg:inline">Atajo: <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-white font-semibold">Espacio</kbd> iniciar/pausar</span>
+          <button type="button" onclick="window.testNotificationSound()"
+            class="ml-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full glass-sub text-[10px] font-bold text-white/85 hover:text-white hover:bg-white/15 active:scale-95 transition">
+            <svg class="w-3 h-3 accent-text" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+            <span>Probar alarma</span>
+          </button>
+        </div>
       </section>
 
       <!-- Right Column: Pipeline + Today Logs -->
@@ -566,6 +624,79 @@
     </div>
   </div>
 
+  <!-- Firebase Sync & Diagnostic Modal -->
+  <div id="sync-modal" class="fixed inset-0 z-[108] hidden items-center justify-center bg-black/75 backdrop-blur-xl px-4" role="dialog" aria-modal="true" onclick="if (event.target === this) window.closeSyncModal()">
+    <div class="w-full max-w-md glass-card rounded-[30px] p-6 space-y-4 celebrate-pop">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#A1A1A6]">Sincronización en la nube</span>
+          <h3 class="text-lg font-extrabold text-white mt-0.5">Estado de Firebase</h3>
+        </div>
+        <button type="button" onclick="window.closeSyncModal()" aria-label="Cerrar"
+          class="w-8 h-8 rounded-full glass-sub flex items-center justify-center text-white/75 hover:text-white transition">✕</button>
+      </div>
+
+      <div class="glass-sub rounded-2xl p-4 space-y-2 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[#A1A1A6]">Proyecto / doc:</span>
+          <span class="font-mono text-[11px] text-white/95 truncate">slaxtracker / studio_state</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[#A1A1A6]">Estado actual:</span>
+          <span id="sync-modal-badge" class="font-extrabold text-[#6E7BFF]">Conectando…</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[#A1A1A6]">Última sync:</span>
+          <span id="sync-modal-time" class="font-semibold text-white/90 tabular-nums">—</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[#A1A1A6]">Registros locales:</span>
+          <span id="sync-modal-local" class="font-semibold text-white/90 tabular-nums">0</span>
+        </div>
+        <div class="pt-2 border-t border-white/10">
+          <p id="sync-modal-message" class="text-[11px] leading-relaxed text-white/90">Verificando conexión con Cloud Firestore…</p>
+          <p id="sync-modal-code" class="hidden mt-1.5 font-mono text-[10px] text-amber-300 break-words"></p>
+        </div>
+      </div>
+
+      <div id="sync-rules-box" class="hidden glass-sub rounded-2xl p-3.5 space-y-2 border border-amber-400/30">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold text-amber-300">Reglas sugeridas en Firestore → Rules</span>
+          <button type="button" onclick="window.copySuggestedRules()"
+            class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-200 hover:bg-amber-400/30 transition">
+            Copiar
+          </button>
+        </div>
+        <pre id="sync-rules-code" class="text-[10px] font-mono text-white/90 bg-black/50 rounded-xl p-2.5 overflow-x-auto leading-relaxed">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /slaxtracker/studio_state {
+      allow read, write: if true;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}</pre>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <button type="button" onclick="window.runManualDiagnostic()"
+          class="py-2.5 px-3 rounded-full text-xs font-bold glass-sub text-white hover:bg-white/15 active:scale-95 transition">
+          Probar conexión
+        </button>
+        <button type="button" onclick="window.forceUploadNow()"
+          class="py-2.5 px-3 rounded-full text-xs font-extrabold accent-bg text-white accent-shadow active:scale-95 transition">
+          Subir datos
+        </button>
+        <button type="button" onclick="window.forceDownloadNow()"
+          class="py-2.5 px-3 rounded-full text-xs font-bold glass-sub text-white hover:bg-white/15 active:scale-95 transition">
+          Traer nube
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Reset Week Confirmation Modal (no native confirm()) -->
   <div id="confirm-reset-modal" class="fixed inset-0 z-[105] hidden items-center justify-center bg-black/75 backdrop-blur-xl px-4" role="dialog" aria-modal="true">
     <div class="w-full max-w-sm glass-card rounded-[30px] p-6 text-center space-y-4 celebrate-pop">
@@ -601,8 +732,14 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-    import { getAnalytics, logEvent } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+    import {
+      initializeFirestore,
+      doc,
+      setDoc,
+      getDocFromServer,
+      onSnapshot,
+      memoryLocalCache
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     // Configuración de Firebase para SlaxTracker
     const firebaseConfig = {
@@ -615,22 +752,37 @@
       measurementId: "G-WL1E788QD0"
     };
 
-    // Inicializar Firebase App, Analytics (solo HTTP/HTTPS) y Cloud Firestore
+    const FIRESTORE_COLLECTION = "slaxtracker";
+    const FIRESTORE_DOC = "studio_state";
+
+    // Inicializar Firebase App y Cloud Firestore con auto-detección de long-polling
+    // (evita bloqueos silenciosos de WebChannel en proxies, extensiones o modo incógnito)
     const app = initializeApp(firebaseConfig);
     let analytics = null;
+    let analyticsLogEvent = null;
+
+    // Carga opcional y dinámica de Analytics para que ningún bloqueador de anuncios detenga Firestore
     if (window.location.protocol === "http:" || window.location.protocol === "https:") {
-      try {
-        analytics = getAnalytics(app);
-      } catch (err) {
-        console.warn("Firebase Analytics no disponible en este entorno:", err);
-      }
+      setTimeout(() => {
+        import("https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js")
+          .then((mod) => {
+            try {
+              analytics = mod.getAnalytics(app);
+              analyticsLogEvent = mod.logEvent;
+            } catch (_) {}
+          })
+          .catch(() => {});
+      }, 0);
     }
 
     let db = null;
     let stateDocRef = null;
     try {
-      db = getFirestore(app);
-      stateDocRef = doc(db, "slaxtracker", "studio_state");
+      db = initializeFirestore(app, {
+        experimentalAutoDetectLongPolling: true,
+        localCache: memoryLocalCache()
+      });
+      stateDocRef = doc(db, FIRESTORE_COLLECTION, FIRESTORE_DOC);
     } catch (err) {
       console.warn("No se pudo inicializar Cloud Firestore:", err);
     }
@@ -678,6 +830,11 @@
       return obj;
     }
 
+    function countTotalEntries(daysObj) {
+      if (!daysObj || typeof daysObj !== "object") return 0;
+      return DAYS.reduce((acc, d) => acc + (Array.isArray(daysObj[d.key]?.entries) ? daysObj[d.key].entries.length : 0), 0);
+    }
+
     function escapeHtml(str) {
       return String(str)
         .replace(/&/g, "&amp;")
@@ -708,7 +865,6 @@
           selectedDayKey: parsed.selectedDayKey || getTodayKey(),
           completedWeeks: Number(parsed.completedWeeks) || 0,
           muted: Boolean(parsed.muted),
-          // Timer epoch persistence
           status: ["idle", "running", "paused", "break", "break_paused"].includes(parsed.status) ? parsed.status : "idle",
           timerEndMs: typeof parsed.timerEndMs === "number" ? parsed.timerEndMs : null,
           remainingWhenPausedSec: typeof parsed.remainingWhenPausedSec === "number" ? parsed.remainingWhenPausedSec : BLOCK_SEC,
@@ -735,21 +891,180 @@
     }
 
     const state = loadState();
-    let syncStatus = { mode: "connecting", message: "Conectando con Firebase..." };
+    let syncStatus = {
+      mode: "connecting",
+      label: "Conectando…",
+      message: "Conectando con Cloud Firestore (slaxtracker)…",
+      code: "",
+      lastSyncAt: null,
+      showRules: false
+    };
     let cloudSyncDebounce = null;
     let hasInitialRemoteSync = false;
+    let connectTimeoutId = null;
 
-    function updateSyncDot(mode, message) {
-      syncStatus = { mode, message };
+    function updateSyncUI(mode, message, opts = {}) {
+      const label = opts.label || (mode === "synced" ? "En la nube" : mode === "error" ? "Sin sync" : "Conectando…");
+      syncStatus = {
+        mode,
+        label,
+        message,
+        code: opts.code !== undefined ? opts.code : syncStatus.code,
+        lastSyncAt: mode === "synced" ? Date.now() : syncStatus.lastSyncAt,
+        showRules: Boolean(opts.showRules)
+      };
+
       const dot = document.getElementById("sync-status-dot");
-      if (!dot) return;
-      const colorClass = mode === "synced"
-        ? "bg-[#30D158]"
-        : mode === "error"
-          ? "bg-amber-400"
-          : "bg-[#6E7BFF]";
-      dot.className = `w-2.5 h-2.5 rounded-full ${colorClass} shrink-0 transition-colors cursor-pointer ring-2 ring-white/10 hover:scale-125`;
-      dot.title = message;
+      const lbl = document.getElementById("sync-status-label");
+      const btn = document.getElementById("sync-status-btn");
+
+      if (dot) {
+        const dotClass = mode === "synced"
+          ? "bg-[#30D158]"
+          : mode === "error"
+            ? "bg-amber-400"
+            : "bg-[#6E7BFF] animate-pulse";
+        dot.className = `w-2 h-2 rounded-full ${dotClass} shrink-0`;
+      }
+      if (lbl) lbl.textContent = label;
+      if (btn) {
+        btn.className = mode === "synced"
+          ? "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#30D158]/15 border border-[#30D158]/40 text-[#30D158] hover:brightness-110 active:scale-95 transition shrink-0 cursor-pointer"
+          : mode === "error"
+            ? "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/15 border border-amber-400/40 text-amber-300 hover:brightness-110 active:scale-95 transition shrink-0 cursor-pointer"
+            : "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold glass-sub border border-white/10 text-[#C7CAFF] hover:bg-white/10 active:scale-95 transition shrink-0 cursor-pointer";
+        btn.title = message;
+      }
+
+      refreshSyncModalContent();
+    }
+
+    function refreshSyncModalContent() {
+      const badge = document.getElementById("sync-modal-badge");
+      const timeEl = document.getElementById("sync-modal-time");
+      const localEl = document.getElementById("sync-modal-local");
+      const msgEl = document.getElementById("sync-modal-message");
+      const codeEl = document.getElementById("sync-modal-code");
+      const rulesBox = document.getElementById("sync-rules-box");
+      if (!badge || !msgEl) return;
+
+      badge.textContent = syncStatus.label;
+      badge.className = syncStatus.mode === "synced"
+        ? "font-extrabold text-[#30D158]"
+        : syncStatus.mode === "error"
+          ? "font-extrabold text-amber-300"
+          : "font-extrabold text-[#6E7BFF]";
+
+      if (timeEl) {
+        timeEl.textContent = syncStatus.lastSyncAt
+          ? new Date(syncStatus.lastSyncAt).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+          : "Sin sincronizar aún";
+      }
+      if (localEl) {
+        const count = countTotalEntries(state.days);
+        localEl.textContent = `${count} ${count === 1 ? "bloque" : "bloques"}`;
+      }
+      msgEl.textContent = syncStatus.message;
+      if (codeEl) {
+        if (syncStatus.code) {
+          codeEl.textContent = syncStatus.code;
+          codeEl.classList.remove("hidden");
+        } else {
+          codeEl.textContent = "";
+          codeEl.classList.add("hidden");
+        }
+      }
+      if (rulesBox) {
+        rulesBox.classList.toggle("hidden", !syncStatus.showRules);
+      }
+    }
+
+    function formatFirestoreError(err) {
+      const code = (err && (err.code || err.status)) ? String(err.code || err.status) : "";
+      const rawMsg = (err && err.message) ? String(err.message) : String(err || "");
+      const lower = `${code} ${rawMsg}`.toLowerCase();
+
+      if (lower.includes("does not exist") && lower.includes("database")) {
+        return {
+          message: "La base de datos Cloud Firestore '(default)' aún no existe en el proyecto slaxtracker. Créala en Firebase Console → Firestore Database.",
+          code: `${code || "NOT_FOUND"}: ${rawMsg}`,
+          showRules: false
+        };
+      }
+      if (lower.includes("permission-denied") || lower.includes("permission_denied") || lower.includes("missing or insufficient permissions")) {
+        return {
+          message: "Las reglas de seguridad de Cloud Firestore están bloqueando lectura o escritura (modo producción o modo de prueba vencido). Actualízalas en Firestore → Rules y pulsa Publicar.",
+          code: `${code || "PERMISSION_DENIED"}: ${rawMsg}`,
+          showRules: true
+        };
+      }
+      if (lower.includes("api_key_invalid") || lower.includes("api key not valid")) {
+        return {
+          message: "La apiKey de Firebase no es válida o está restringida para este dominio.",
+          code: `${code}: ${rawMsg}`,
+          showRules: false
+        };
+      }
+      if (lower.includes("unavailable") || lower.includes("offline") || lower.includes("failed to fetch") || lower.includes("abort")) {
+        return {
+          message: "No se pudo contactar a Cloud Firestore. Revisa tu conexión, VPN, antivirus o bloqueador de anuncios (Brave Shields / uBlock).",
+          code: `${code || "NETWORK"}: ${rawMsg}`,
+          showRules: false
+        };
+      }
+      return {
+        message: "No se pudo completar la sincronización con Firebase. Tus datos siguen seguros en localStorage.",
+        code: `${code || "ERROR"}: ${rawMsg}`,
+        showRules: false
+      };
+    }
+
+    // Diagnóstico rápido vía API REST (no se queda colgado como WebChannel)
+    async function diagnoseFirestore(silent = false) {
+      const restUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(firebaseConfig.projectId)}/databases/(default)/documents/${FIRESTORE_COLLECTION}/${FIRESTORE_DOC}?key=${encodeURIComponent(firebaseConfig.apiKey)}`;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 7000);
+      try {
+        const res = await fetch(restUrl, { method: "GET", signal: controller.signal, cache: "no-store" });
+        clearTimeout(timer);
+        if (res.ok) {
+          updateSyncUI(
+            syncStatus.mode === "synced" ? "synced" : "connecting",
+            "El servidor Cloud Firestore responde correctamente (HTTP 200). Sincronizando datos en vivo…",
+            { label: syncStatus.mode === "synced" ? "En la nube" : "Conectando…", code: "REST HTTP 200 OK", showRules: false }
+          );
+          if (!silent) {
+            await pullFromServer();
+          }
+          return { ok: true, status: 200 };
+        }
+        let body = {};
+        try { body = await res.json(); } catch (_) {}
+        const errObj = body.error || {};
+        const errStatus = errObj.status || `HTTP_${res.status}`;
+        const errMsg = errObj.message || res.statusText || "";
+        const combined = `${errStatus} ${errMsg}`.toLowerCase();
+
+        // Si la DB SÍ existe y tiene permisos, pero el documento studio_state aún no se ha creado
+        if (res.status === 404 && !combined.includes("does not exist")) {
+          updateSyncUI(
+            "connecting",
+            "Cloud Firestore está activo y accesible, pero el documento studio_state aún no existe. Pulsa «Subir datos» o guarda un bloque.",
+            { label: "Sin doc aún", code: "REST 404: documento vacío (DB lista)", showRules: false }
+          );
+          if (!silent) await pushToCloud(false);
+          return { ok: true, status: 404, missingDoc: true };
+        }
+
+        const formatted = formatFirestoreError({ code: errStatus, message: errMsg });
+        updateSyncUI("error", formatted.message, { label: "Sin sync", code: `HTTP ${res.status} · ${formatted.code}`, showRules: formatted.showRules });
+        return { ok: false, status: res.status, error: formatted };
+      } catch (err) {
+        clearTimeout(timer);
+        const formatted = formatFirestoreError(err);
+        updateSyncUI("error", formatted.message, { label: "Sin sync", code: formatted.code, showRules: formatted.showRules });
+        return { ok: false, error: formatted };
+      }
     }
 
     function saveLocalOnly() {
@@ -772,27 +1087,61 @@
       };
     }
 
-    async function pushToCloud() {
+    async function pushToCloud(notifyOnError = false) {
       if (!stateDocRef) {
-        updateSyncDot("error", "Solo guardado local · Firestore no disponible");
-        return;
+        updateSyncUI("error", "Firestore no se inicializó en este navegador.", { label: "Sin sync", code: "NO_FIRESTORE" });
+        return false;
       }
+      let timeoutId = null;
       try {
-        await setDoc(stateDocRef, buildCloudPayload(), { merge: true });
-        updateSyncDot("synced", "Sincronizado en tiempo real con Firebase (slaxtracker)");
+        const writePromise = setDoc(stateDocRef, buildCloudPayload(), { merge: true });
+        const timeoutPromise = new Promise((_, reject) => {
+          timeoutId = setTimeout(() => reject({ code: "unavailable", message: "Tiempo de espera agotado al subir a Firestore." }), 8000);
+        });
+        await Promise.race([writePromise, timeoutPromise]);
+        clearTimeout(timeoutId);
+        if (connectTimeoutId) { clearTimeout(connectTimeoutId); connectTimeoutId = null; }
+        updateSyncUI("synced", "Sincronizado en tiempo real con Firebase (slaxtracker).", { label: "En la nube", code: "", showRules: false });
+        return true;
       } catch (err) {
+        if (timeoutId) clearTimeout(timeoutId);
         console.warn("Error al guardar en Cloud Firestore (los datos siguen en localStorage):", err);
-        const isPerm = err && (err.code === "permission-denied" || err.code === "unauthenticated");
-        updateSyncDot(
-          "error",
-          isPerm
-            ? "Solo guardado local · Revisa las reglas o activa Cloud Firestore en tu consola"
-            : "Solo guardado local · Sin conexión con Firebase por ahora"
-        );
+        const formatted = formatFirestoreError(err);
+        updateSyncUI("error", formatted.message, { label: "Sin sync", code: formatted.code, showRules: formatted.showRules });
+        if (notifyOnError) {
+          showToast("Guardado solo local · Pulsa «Sin sync» para ver el fallo");
+        }
+        return false;
       }
     }
 
-    function save(syncCloud = true, immediate = true) {
+    async function pullFromServer() {
+      if (!stateDocRef) return false;
+      let timeoutId = null;
+      try {
+        const readPromise = getDocFromServer(stateDocRef);
+        const timeoutPromise = new Promise((_, reject) => {
+          timeoutId = setTimeout(() => reject({ code: "unavailable", message: "Tiempo de espera agotado al leer de Firestore." }), 8000);
+        });
+        const snap = await Promise.race([readPromise, timeoutPromise]);
+        clearTimeout(timeoutId);
+        if (!snap.exists()) {
+          showToast("Aún no hay datos guardados en la nube");
+          return false;
+        }
+        applyRemoteState(snap.data());
+        updateSyncUI("synced", "Datos descargados y sincronizados con Firebase (slaxtracker).", { label: "En la nube", code: "", showRules: false });
+        showToast("Datos sincronizados desde la nube");
+        return true;
+      } catch (err) {
+        if (timeoutId) clearTimeout(timeoutId);
+        const formatted = formatFirestoreError(err);
+        updateSyncUI("error", formatted.message, { label: "Sin sync", code: formatted.code, showRules: formatted.showRules });
+        return false;
+      }
+    }
+
+    function save(syncCloud = true, immediate = true, notifyOnError = false) {
       if (syncCloud) {
         state.updatedAt = Date.now();
       }
@@ -804,19 +1153,19 @@
         cloudSyncDebounce = null;
       }
       if (immediate) {
-        pushToCloud();
+        pushToCloud(notifyOnError);
       } else {
         cloudSyncDebounce = setTimeout(() => {
-          pushToCloud();
+          pushToCloud(notifyOnError);
           cloudSyncDebounce = null;
-        }, 600);
+        }, 550);
       }
     }
 
     function trackEvent(eventName, params = {}) {
-      if (!analytics) return;
+      if (!analytics || !analyticsLogEvent) return;
       try {
-        logEvent(analytics, eventName, params);
+        analyticsLogEvent(analytics, eventName, params);
       } catch (_) {}
     }
 
@@ -844,7 +1193,6 @@
       saveLocalOnly();
       renderAll();
 
-      // Mantener sincronizados los campos de texto si no están enfocados
       const titleInput = document.getElementById("project-title-input");
       if (titleInput && document.activeElement !== titleInput) {
         titleInput.value = state.projectTitle;
@@ -876,28 +1224,97 @@
     const mainTicks = buildTicks(document.getElementById("tick-svg"), 60, 130, 130, 102, 120);
     const breakTicks = buildTicks(document.getElementById("break-tick-svg"), 30, 90, 90, 68, 82);
 
-    // Gentle Web Audio chime (no external audio URLs)
-    function playChime(isBreakEnd = false) {
-      if (state.muted) return;
+    // =========================================================================
+    // AUDIO DE ALTA PERCEPTIBILIDAD (Web Audio singleton + compresor + armónicos)
+    // =========================================================================
+    let audioCtx = null;
+    let audioCompressor = null;
+    let audioMasterGain = null;
+
+    function ensureAudioEngine() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!audioCtx) {
+        audioCtx = new AudioCtx();
+        audioCompressor = audioCtx.createDynamicsCompressor();
+        audioCompressor.threshold.setValueAtTime(-14, audioCtx.currentTime);
+        audioCompressor.knee.setValueAtTime(6, audioCtx.currentTime);
+        audioCompressor.ratio.setValueAtTime(6, audioCtx.currentTime);
+        audioCompressor.attack.setValueAtTime(0.003, audioCtx.currentTime);
+        audioCompressor.release.setValueAtTime(0.15, audioCtx.currentTime);
+
+        audioMasterGain = audioCtx.createGain();
+        audioMasterGain.gain.setValueAtTime(0.95, audioCtx.currentTime);
+
+        audioCompressor.connect(audioMasterGain);
+        audioMasterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    // Desbloquea el motor de audio tras la primera interacción (necesario para alarmas en segundo plano)
+    ["pointerdown", "keydown", "touchstart"].forEach((evt) => {
+      window.addEventListener(evt, () => {
+        try { ensureAudioEngine(); } catch (_) {}
+      }, { passive: true, once: false });
+    });
+
+    function playTonePair(ctx, freq, startAt, duration, peakGain) {
+      // Fundamental (triangle: mucho más audible y presente que sine puro)
+      const oscMain = ctx.createOscillator();
+      const gainMain = ctx.createGain();
+      oscMain.type = "triangle";
+      oscMain.frequency.setValueAtTime(freq, startAt);
+      gainMain.gain.setValueAtTime(0.0001, startAt);
+      gainMain.gain.exponentialRampToValueAtTime(peakGain, startAt + 0.015);
+      gainMain.gain.exponentialRampToValueAtTime(peakGain * 0.6, startAt + duration * 0.4);
+      gainMain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+      oscMain.connect(gainMain);
+      gainMain.connect(audioCompressor);
+      oscMain.start(startAt);
+      oscMain.stop(startAt + duration + 0.03);
+
+      // Armónico a la octava (brillo tipo campana de estudio)
+      const oscHarm = ctx.createOscillator();
+      const gainHarm = ctx.createGain();
+      oscHarm.type = "sine";
+      oscHarm.frequency.setValueAtTime(freq * 2, startAt);
+      gainHarm.gain.setValueAtTime(0.0001, startAt);
+      gainHarm.gain.exponentialRampToValueAtTime(peakGain * 0.42, startAt + 0.01);
+      gainHarm.gain.exponentialRampToValueAtTime(0.0001, startAt + duration * 0.72);
+      oscHarm.connect(gainHarm);
+      gainHarm.connect(audioCompressor);
+      oscHarm.start(startAt);
+      oscHarm.stop(startAt + duration * 0.75 + 0.03);
+    }
+
+    function playChime(isBreakEnd = false, forcePlay = false) {
+      if (state.muted && !forcePlay) return;
       try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const now = ctx.currentTime;
-        const freqs = isBreakEnd ? [523.25, 659.25] : [659.25, 783.99, 1046.5];
-        freqs.forEach((f, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(f, now + idx * 0.14);
-          gain.gain.setValueAtTime(0.0001, now + idx * 0.14);
-          gain.gain.exponentialRampToValueAtTime(0.11, now + idx * 0.14 + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.45);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + idx * 0.14);
-          osc.stop(now + idx * 0.14 + 0.48);
-        });
+        const ctx = ensureAudioEngine();
+        if (!ctx) return;
+        const now = ctx.currentTime + 0.02;
+
+        if (isBreakEnd) {
+          // Doble llamada clara y aguda para volver a trabajar
+          const pattern = [587.33, 880.0, 1174.66];
+          [0, 0.72].forEach((offset) => {
+            pattern.forEach((f, idx) => {
+              playTonePair(ctx, f, now + offset + idx * 0.13, 0.42, 0.68);
+            });
+          });
+        } else {
+          // Doble acorde ascendente fuerte para fin de bloque de 30 min
+          const pattern = [659.25, 783.99, 1046.5, 1318.5];
+          [0, 0.85].forEach((offset) => {
+            pattern.forEach((f, idx) => {
+              playTonePair(ctx, f, now + offset + idx * 0.12, 0.52, 0.72);
+            });
+          });
+        }
       } catch (_) {}
     }
 
@@ -914,7 +1331,7 @@
       toastTimer = setTimeout(() => {
         box.classList.add("opacity-0", "-translate-y-2");
         box.classList.remove("opacity-100", "translate-y-0");
-      }, 2800);
+      }, 3100);
     }
 
     const fmtMMSS = (s) => {
@@ -953,7 +1370,6 @@
       return entry;
     }
 
-    // Compute weekly totals & carryover (Mon-Sat 6h deficit)
     function computeStats() {
       const todayKey = getTodayKey();
       const todayEntries = state.days[todayKey].entries;
@@ -998,7 +1414,6 @@
       };
     }
 
-    // Check epoch-based timer completion (resilient across tab close / lock)
     function checkTimerTransitions() {
       const now = Date.now();
       if (state.status === "running" && state.timerEndMs && now >= state.timerEndMs) {
@@ -1011,7 +1426,7 @@
         state.status = "break";
         state.timerEndMs = now + BREAK_SEC * 1000;
         state.remainingWhenPausedSec = BREAK_SEC;
-        save(true, true);
+        save(true, true, true);
         playChime(false);
         showToast("Bloque de 30 min guardado · Inicia pausa activa");
         renderAll();
@@ -1019,11 +1434,26 @@
         state.status = "idle";
         state.timerEndMs = null;
         state.remainingWhenPausedSec = BLOCK_SEC;
-        save(true, true);
+        save(true, true, false);
         playChime(true);
         showToast("Pausa activa terminada · Listo para el siguiente bloque");
         renderAll();
       }
+    }
+
+    // Fullscreen detection (botón Fullscreen API, pseudo-fullscreen o tecla F11)
+    function syncFullscreenState() {
+      const apiActive = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      const pseudoActive = document.body.classList.contains("pseudo-fullscreen");
+      const mediaActive = Boolean(window.matchMedia && window.matchMedia("(display-mode: fullscreen)").matches);
+      const f11Likely = window.innerWidth >= 768 && window.screen?.height > 0 &&
+        Math.abs(window.innerHeight - window.screen.height) <= 4 &&
+        Math.abs(window.innerWidth - window.screen.width) <= 4;
+      const isFS = apiActive || pseudoActive || mediaActive || f11Likely;
+
+      document.body.classList.toggle("is-fullscreen", isFS);
+      const lbl = document.getElementById("fs-label");
+      if (lbl) lbl.textContent = isFS ? "Salir" : "Pantalla completa";
     }
 
     // Sliding pill helper
@@ -1092,12 +1522,10 @@
       document.getElementById("daily-goal-bar").style.width = `${Math.min(100, (todayHours / 6) * 100)}%`;
       document.getElementById("work-carryover-label").textContent = `${stats.carryoverHours.toFixed(1)} h`;
 
-      // Update document.title with live countdown
       if (state.status === "running") document.title = `${formatted} · SlaxTracker`;
       else if (state.status === "break") document.title = `${formatted} Pausa · SlaxTracker`;
       else document.title = "SlaxTracker · Estudio de Animación";
 
-      // Active break modal
       const breakModal = document.getElementById("break-modal");
       if (isBreak) {
         breakModal.classList.remove("hidden");
@@ -1126,7 +1554,6 @@
       }
       document.getElementById("pipeline-blocks-badge").textContent = `${stats.totalBlocksWeek} bloques semana`;
 
-      // Step pills 1..6
       const stepTrack = document.getElementById("step-pills-track");
       stepTrack.querySelectorAll("button").forEach(b => b.remove());
       PHASES.forEach(p => {
@@ -1140,7 +1567,6 @@
       });
       requestAnimationFrame(() => syncPillThumb("step-pills-track", "step-pill-thumb", stepTrack.querySelector(`[data-step-idx="${state.activePhaseIdx}"]`), true));
 
-      // 2x3 Phase Cards Grid
       const grid = document.getElementById("phases-grid");
       grid.innerHTML = PHASES.map(p => {
         const isActive = p.id === state.activePhaseIdx;
@@ -1158,7 +1584,6 @@
         `;
       }).join("");
 
-      // Today logs
       const badge = document.getElementById("today-logs-badge");
       badge.textContent = `${stats.todayEntries.length} bloques · ${(stats.todaySavedSec / 3600).toFixed(1)} h`;
       renderLogRows(document.getElementById("today-logs-list"), stats.todayKey, stats.todayEntries);
@@ -1198,7 +1623,6 @@
       document.getElementById("completed-weeks-num").textContent = String(state.completedWeeks);
       document.getElementById("completed-weeks-label").textContent = state.completedWeeks === 1 ? "semana" : "semanas";
 
-      // 7-day strip
       const strip = document.getElementById("day-pills");
       strip.querySelectorAll("button").forEach(b => b.remove());
       DAYS.forEach(d => {
@@ -1214,7 +1638,6 @@
       });
       requestAnimationFrame(() => syncPillThumb("day-pills", "day-pill-thumb", strip.querySelector(`[data-day-key="${state.selectedDayKey}"]`), false));
 
-      // Selected day details
       const selObj = DAYS.find(d => d.key === state.selectedDayKey) || DAYS[0];
       const selEntries = state.days[selObj.key].entries;
       const selHours = selEntries.reduce((acc, e) => acc + (e.minutes || 30) / 60, 0);
@@ -1224,7 +1647,6 @@
       document.getElementById("sel-day-bar").style.width = `${Math.min(100, (selHours / 6) * 100)}%`;
       renderLogRows(document.getElementById("sel-day-logs"), selObj.key, selEntries);
 
-      // Phase breakdown bars
       const maxPhaseH = Math.max(1, ...stats.phaseHours);
       document.getElementById("phase-breakdown-list").innerHTML = PHASES.map(p => {
         const hrs = stats.phaseHours[p.id];
@@ -1272,10 +1694,57 @@
       renderDialAndStatus();
       if (state.activeTab === "work") renderWorkView();
       else renderProgressView();
+      refreshSyncModalContent();
     }
 
     // Global actions
-    window.showSyncStatus = () => showToast(syncStatus.message);
+    window.openSyncModal = () => {
+      refreshSyncModalContent();
+      const m = document.getElementById("sync-modal");
+      m.classList.remove("hidden"); m.classList.add("flex");
+      if (syncStatus.mode === "connecting") {
+        diagnoseFirestore(true);
+      }
+    };
+    window.closeSyncModal = () => {
+      const m = document.getElementById("sync-modal");
+      m.classList.add("hidden"); m.classList.remove("flex");
+    };
+    window.runManualDiagnostic = async () => {
+      updateSyncUI("connecting", "Probando conexión directa con Cloud Firestore…", { label: "Probando…", code: "", showRules: false });
+      const res = await diagnoseFirestore(false);
+      if (res.ok && res.status === 200) {
+        showToast("Cloud Firestore responde bien (HTTP 200)");
+      } else if (res.ok && res.missingDoc) {
+        showToast("DB lista · Subiendo estado inicial…");
+      } else {
+        showToast("Firebase rechazó o no respondió · Revisa el mensaje");
+      }
+    };
+    window.forceUploadNow = async () => {
+      state.updatedAt = Date.now();
+      saveLocalOnly();
+      const ok = await pushToCloud(false);
+      showToast(ok ? "Datos subidos a Firebase correctamente" : "No se pudo subir · Revisa el detalle en pantalla");
+    };
+    window.forceDownloadNow = async () => {
+      await pullFromServer();
+    };
+    window.copySuggestedRules = async () => {
+      const code = document.getElementById("sync-rules-code")?.textContent || "";
+      try {
+        await navigator.clipboard.writeText(code);
+        showToast("Reglas copiadas al portapapeles");
+      } catch (_) {
+        showToast("Selecciona el texto y cópialo manualmente");
+      }
+    };
+
+    window.testNotificationSound = () => {
+      ensureAudioEngine();
+      playChime(false, true);
+      showToast(state.muted ? "Vista previa (el sonido sigue silenciado)" : "Probando alarma de alto volumen");
+    };
 
     window.switchTab = (tab) => {
       state.activeTab = tab;
@@ -1294,6 +1763,7 @@
     };
 
     window.toggleTimer = () => {
+      ensureAudioEngine();
       if (state.status === "break" || state.status === "break_paused") return;
       if (state.status === "running") {
         state.remainingWhenPausedSec = getRemainingSec();
@@ -1317,6 +1787,7 @@
     };
 
     window.quickCompleteBlock = () => {
+      ensureAudioEngine();
       saveEntry(getTodayKey(), state.activePhaseIdx, state.currentNote, Date.now());
       trackEvent("slax_block_completed", { phase_num: state.activePhaseIdx + 1, source: "quick_complete" });
       state.currentNote = "";
@@ -1325,13 +1796,14 @@
       state.status = "break";
       state.timerEndMs = Date.now() + BREAK_SEC * 1000;
       state.remainingWhenPausedSec = BREAK_SEC;
-      save(true, true);
+      save(true, true, true);
       playChime(false);
       showToast("Bloque de 30 min registrado · Pausa activa");
       renderAll();
     };
 
     window.continueAfterBreak = () => {
+      ensureAudioEngine();
       const sel = document.getElementById("break-next-phase");
       if (sel) state.activePhaseIdx = Number(sel.value) || 0;
       state.status = "running";
@@ -1353,7 +1825,7 @@
 
     window.deleteEntry = (dayKey, entryId) => {
       state.days[dayKey].entries = state.days[dayKey].entries.filter(e => e.id !== entryId);
-      save(true, true);
+      save(true, true, true);
       renderAll();
       showToast("Registro eliminado");
     };
@@ -1361,7 +1833,7 @@
     window.addManualBlockToSelectedDay = () => {
       saveEntry(state.selectedDayKey, state.activePhaseIdx, "Registro manual", Date.now());
       trackEvent("slax_block_completed", { phase_num: state.activePhaseIdx + 1, source: "manual" });
-      save(true, true);
+      save(true, true, true);
       renderAll();
       showToast("+30 min añadidos al día seleccionado");
     };
@@ -1370,23 +1842,31 @@
       state.muted = !state.muted;
       save(true, true);
       renderHeaderAndTabs();
+      if (!state.muted) {
+        ensureAudioEngine();
+        playTonePair(audioCtx, 880, audioCtx.currentTime + 0.02, 0.28, 0.55);
+      }
       showToast(state.muted ? "Sonido silenciado" : "Sonido activado");
     };
 
     window.toggleFullscreen = async () => {
-      const lbl = document.getElementById("fs-label");
       try {
-        if (!document.fullscreenElement) {
-          await document.documentElement.requestFullscreen();
-          if (lbl) lbl.textContent = "Salir";
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+          if (document.documentElement.requestFullscreen) {
+            await document.documentElement.requestFullscreen();
+          } else if (document.documentElement.webkitRequestFullscreen) {
+            await document.documentElement.webkitRequestFullscreen();
+          } else {
+            document.body.classList.toggle("pseudo-fullscreen");
+          }
         } else {
-          await document.exitFullscreen();
-          if (lbl) lbl.textContent = "Pantalla completa";
+          if (document.exitFullscreen) await document.exitFullscreen();
+          else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
         }
       } catch (_) {
         document.body.classList.toggle("pseudo-fullscreen");
-        if (lbl) lbl.textContent = document.body.classList.contains("pseudo-fullscreen") ? "Salir" : "Pantalla completa";
       }
+      syncFullscreenState();
     };
 
     window.openResetWeekConfirm = () => {
@@ -1405,7 +1885,7 @@
       state.status = "idle";
       state.timerEndMs = null;
       state.remainingWhenPausedSec = BLOCK_SEC;
-      save(true, true);
+      save(true, true, true);
       renderAll();
       const modal = document.getElementById("week-celebration");
       document.getElementById("celebration-count").textContent = String(state.completedWeeks);
@@ -1442,15 +1922,23 @@
       }
     });
 
-    // Background resilience listeners
+    // Background resilience + Fullscreen sync listeners
     ["visibilitychange", "focus", "pageshow"].forEach(evt => {
       window.addEventListener(evt, () => {
         checkTimerTransitions();
         renderDialAndStatus();
+        syncFullscreenState();
+      });
+    });
+
+    ["fullscreenchange", "webkitfullscreenchange"].forEach(evt => {
+      document.addEventListener(evt, () => {
+        syncFullscreenState();
       });
     });
 
     window.addEventListener("resize", () => {
+      syncFullscreenState();
       if (state.activeTab === "work") {
         syncPillThumb("step-pills-track", "step-pill-thumb", document.querySelector(`[data-step-idx="${state.activePhaseIdx}"]`), true);
       } else {
@@ -1458,64 +1946,85 @@
       }
     });
 
-    // Exponer referencias útiles para depuración
+    // Exponer utilidades para depuración rápida en consola (F12)
     window.slaxFirebase = {
       app,
       db,
-      analytics,
-      forceSync: () => pushToCloud(),
+      forceSync: () => pushToCloud(false),
+      pull: () => pullFromServer(),
+      diagnose: () => diagnoseFirestore(false),
       getStatus: () => ({ ...syncStatus })
     };
 
-    // Start real-time Firestore subscription
+    // Start real-time Firestore subscription con timeout de diagnóstico
     if (stateDocRef) {
+      connectTimeoutId = setTimeout(() => {
+        if (!hasInitialRemoteSync && syncStatus.mode === "connecting") {
+          diagnoseFirestore(true);
+        }
+      }, 5500);
+
       onSnapshot(
         stateDocRef,
         (docSnap) => {
-          if (docSnap.metadata.hasPendingWrites) return;
+          if (docSnap.metadata.hasPendingWrites || docSnap.metadata.fromCache) return;
+          if (connectTimeoutId) { clearTimeout(connectTimeoutId); connectTimeoutId = null; }
+
           if (!docSnap.exists()) {
-            // Primera ejecución: subimos el estado actual local a Firestore
             hasInitialRemoteSync = true;
+            // Si hay datos locales, los subimos como estado inicial; si es una pestaña vacía, creamos el doc base
             state.updatedAt = state.updatedAt || Date.now();
             saveLocalOnly();
-            pushToCloud();
+            pushToCloud(false);
             return;
           }
+
           const remote = docSnap.data();
           if (remote.sourceClientId === CLIENT_ID) {
-            updateSyncDot("synced", "Sincronizado en tiempo real con Firebase (slaxtracker)");
+            updateSyncUI("synced", "Sincronizado en tiempo real con Firebase (slaxtracker).", { label: "En la nube", code: "", showRules: false });
             hasInitialRemoteSync = true;
             return;
           }
+
           const remoteUpdatedAt = typeof remote.updatedAt === "number" ? remote.updatedAt : 0;
+          const localCount = countTotalEntries(state.days);
+          const remoteCount = countTotalEntries(remote.days);
+
           if (!hasInitialRemoteSync) {
             hasInitialRemoteSync = true;
+            // Protege registros locales previos si la nube aún está vacía y localStorage no tenía updatedAt
+            if (localCount > 0 && remoteCount === 0 && state.updatedAt === 0) {
+              state.updatedAt = Date.now();
+              saveLocalOnly();
+              pushToCloud(false);
+              return;
+            }
             if (state.updatedAt > remoteUpdatedAt) {
-              pushToCloud();
+              pushToCloud(false);
               return;
             }
           }
+
           if (remoteUpdatedAt >= state.updatedAt) {
             applyRemoteState(remote);
           }
-          updateSyncDot("synced", "Sincronizado en tiempo real con Firebase (slaxtracker)");
+          updateSyncUI("synced", "Sincronizado en tiempo real con Firebase (slaxtracker).", { label: "En la nube", code: "", showRules: false });
         },
         (err) => {
+          if (connectTimeoutId) { clearTimeout(connectTimeoutId); connectTimeoutId = null; }
           console.warn("Error en la suscripción de Cloud Firestore:", err);
-          const isPerm = err && (err.code === "permission-denied" || err.code === "unauthenticated");
-          updateSyncDot(
-            "error",
-            isPerm
-              ? "Solo guardado local · Revisa las reglas o activa Cloud Firestore en tu consola"
-              : "Solo guardado local · Sin conexión con Firebase por ahora"
-          );
+          const formatted = formatFirestoreError(err);
+          updateSyncUI("error", formatted.message, { label: "Sin sync", code: formatted.code, showRules: formatted.showRules });
+          // Consulta REST para precisar el motivo (p. ej. si falta crear la base de datos o si son reglas)
+          diagnoseFirestore(true);
         }
       );
     } else {
-      updateSyncDot("error", "Solo guardado local · Firestore no disponible");
+      updateSyncUI("error", "Firestore no está disponible en este navegador.", { label: "Sin sync", code: "INIT_FAILED" });
     }
 
     // Start tick loop
+    syncFullscreenState();
     checkTimerTransitions();
     renderAll();
     setInterval(() => {
