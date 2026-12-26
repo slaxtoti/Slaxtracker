@@ -1,673 +1,1089 @@
 <!DOCTYPE html>
-<html lang="es" class="dark">
+<html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>SlaxTracker · Estudio de Animación</title>
-  <!-- Custom SVG favicon matching ChikiTracker identity -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3CradialGradient id='g' cx='0%25' cy='0%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%236E7BFF'/%3E%3Cstop offset='100%25' stop-color='%23000000' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='24' height='24' rx='5' fill='%23000000'/%3E%3Crect width='24' height='24' rx='5' fill='url(%23g)'/%3E%3Ccircle cx='12' cy='12' r='6.5' fill='none' stroke='%23FFFFFF' stroke-width='1.8' stroke-dasharray='2 2'/%3E%3Cpath d='M10.5 9.2l4.5 2.8-4.5 2.8V9.2z' fill='%23FFFFFF'/%3E%3C/svg%3E" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SlaxTracker · Estudio de animación</title>
   <style>
     :root {
-      --accent: #6E7BFF;
-      --accent-soft: rgba(110, 123, 255, 0.16);
-      --accent-border: rgba(110, 123, 255, 0.42);
-      --accent-glow: rgba(110, 123, 255, 0.34);
-      --emerald: #30D158;
-      --emerald-soft: rgba(48, 209, 88, 0.16);
-      --emerald-border: rgba(48, 209, 88, 0.42);
-      --lg-surface: rgba(28, 28, 34, 0.66);
-      --lg-sub: rgba(44, 44, 54, 0.58);
-      --lg-highlight: rgba(255, 255, 255, 0.18);
-    }
-
-    html, body {
-      touch-action: manipulation;
-      -webkit-text-size-adjust: 100%;
+      --bg: #0c0d13;
+      --surface: #13151f;
+      --surface-2: #191c28;
+      --border: #262a3b;
+      --border-soft: #1f2332;
+      --text: #eef0f7;
+      --muted: #8b92a8;
+      --accent: #7b80f7;
+      --accent-hover: #6c71ec;
+      --accent-soft: rgba(123, 128, 247, 0.16);
+      --warn: #f1c75b;
+      --warn-soft: rgba(241, 199, 91, 0.14);
+      --ok: #46d39a;
+      --ok-soft: rgba(70, 211, 154, 0.14);
+      --danger: #f06c7a;
+      --danger-soft: rgba(240, 108, 122, 0.14);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
     }
 
     * {
       box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #05060A;
-      background-image:
-        radial-gradient(ellipse 80% 45% at 15% -5%, rgba(110, 123, 255, 0.16), transparent 65%),
-        radial-gradient(ellipse 65% 40% at 92% 12%, rgba(110, 123, 255, 0.08), transparent 60%);
-      background-attachment: fixed;
-      color: #F5F5F7;
       margin: 0;
       padding: 0;
-      overflow-x: hidden;
+    }
+
+    html, body {
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(123, 128, 247, 0.08), transparent 36%),
+        radial-gradient(circle at 82% 85%, rgba(92, 98, 224, 0.06), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .app {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 22px 28px;
       display: flex;
       flex-direction: column;
-      min-height: 100vh;
-      min-height: 100dvh;
+      gap: 18px;
     }
 
-    #app-shell {
+    /* HEADER */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #878bff, #6266e8);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 24px rgba(123, 128, 247, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--warn-soft);
+      color: var(--warn);
+      border: 1px solid rgba(241, 199, 91, 0.28);
+      transition: 0.2s ease;
+    }
+
+    .sync-pill.ok {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border-color: rgba(70, 211, 154, 0.28);
+    }
+
+    .sync-pill.err {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: rgba(240, 108, 122, 0.28);
+    }
+
+    .sync-pill:hover {
+      filter: brightness(1.1);
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .nav-tabs {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 999px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      transition: 0.18s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text);
+      transition: 0.18s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: #3a4058;
+      background: var(--surface-2);
+    }
+
+    .date-pill {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: rgba(123, 128, 247, 0.25);
+    }
+
+    /* MAIN GRID */
+    .grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(25, 28, 40, 0.72), rgba(19, 21, 31, 0.94));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* TIMER CARD */
+    .timer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .pill-accent {
+      background: var(--accent-soft);
+      color: #a3a7ff;
+      border: 1px solid rgba(123, 128, 247, 0.28);
+    }
+
+    .pill-status {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      text-transform: none;
+      letter-spacing: 0;
+      font-size: 11.5px;
+    }
+
+    .pill-status.running {
+      color: #a3a7ff;
+      border-color: rgba(123, 128, 247, 0.35);
+    }
+
+    .dial-wrap {
+      position: relative;
+      width: 280px;
+      height: 280px;
+      margin: 6px auto 22px;
+      display: grid;
+      place-items: center;
+    }
+
+    .dial-svg {
+      position: absolute;
+      inset: 0;
       width: 100%;
-    }
-
-    html:fullscreen,
-    html:-webkit-full-screen {
       height: 100%;
-      background-color: #05060A;
     }
 
-    /* Centrado vertical y horizontal seguro en pantalla completa (botón, F11 o pseudo-fullscreen) */
-    html:fullscreen body,
-    html:-webkit-full-screen body,
-    body.is-fullscreen,
-    body.pseudo-fullscreen {
+    .dial-center {
+      position: relative;
+      z-index: 2;
+      text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      min-height: 100vh;
-      min-height: 100dvh;
-      overflow-y: auto;
+      gap: 6px;
     }
 
-    body.pseudo-fullscreen {
+    .timer-display {
+      font-size: 54px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .timer-phase {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      color: var(--muted);
+      text-transform: uppercase;
+      max-width: 185px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .timer-total {
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .ctrl-circle {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      transition: 0.16s ease;
+    }
+
+    .ctrl-circle:hover {
+      border-color: #3d4460;
+      background: #202435;
+    }
+
+    .ctrl-play {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #8b8fff, #6a6ef1);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 10px 28px rgba(123, 128, 247, 0.4);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+
+    .ctrl-play:hover {
+      filter: brightness(1.07);
+      transform: translateY(-1px);
+    }
+
+    .goal-box {
+      background: rgba(12, 13, 19, 0.55);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .goal-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+    }
+
+    .goal-row .muted { color: var(--muted); }
+    .goal-row .accent { color: #a3a7ff; font-weight: 600; }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #1d2130;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #6b70f0, #989cff);
+      transition: width 0.25s ease;
+    }
+
+    .timer-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    kbd {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      color: var(--text);
+    }
+
+    .alarm-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text);
+    }
+
+    .alarm-btn:hover {
+      border-color: #3d4460;
+    }
+
+    /* RIGHT COLUMN */
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .pipeline-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .eyebrow-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .project-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .step-dots {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .step-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      transition: 0.16s ease;
+    }
+
+    .step-dot.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(123, 128, 247, 0.45);
+    }
+
+    .phases-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .phase-card {
+      text-align: left;
+      background: rgba(12, 13, 19, 0.55);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 13px 14px;
+      transition: 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .phase-card:hover {
+      border-color: #3a415c;
+    }
+
+    .phase-card.active {
+      background: rgba(123, 128, 247, 0.12);
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px rgba(123, 128, 247, 0.28);
+    }
+
+    .phase-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .phase-card.active .phase-head {
+      color: #a7abff;
+    }
+
+    .phase-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    .phase-desc {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .note-input {
+      width: 100%;
+      background: rgba(12, 13, 19, 0.65);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .note-input:focus {
+      border-color: var(--accent);
+    }
+
+    /* LOGS */
+    .logs-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .logs-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .logs-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .logs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .log-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(12, 13, 19, 0.55);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+    }
+
+    .log-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+    }
+
+    .log-badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #a9adff;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .log-meta {
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .log-note {
+      color: var(--text);
+      opacity: 0.9;
+    }
+
+    .btn-del {
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      border: 1px solid transparent;
+    }
+
+    .btn-del:hover {
+      color: var(--danger);
+      background: var(--danger-soft);
+      border-color: rgba(240, 108, 122, 0.25);
+    }
+
+    .empty-msg {
+      color: var(--muted);
+      font-size: 13px;
+      padding: 18px 0;
+      text-align: center;
+    }
+
+    /* PROGRESO VIEW */
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .day-card {
+      background: rgba(12, 13, 19, 0.55);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      opacity: 0.68;
+    }
+
+    .day-card.today {
+      opacity: 1;
+      border-color: var(--accent);
+      background: rgba(123, 128, 247, 0.12);
+    }
+
+    .day-card.done {
+      border-color: rgba(70, 211, 154, 0.45);
+    }
+
+    .day-name {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .day-card.today .day-name { color: #a7abff; }
+
+    .day-hours {
+      font-size: 16px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .day-lock {
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: rgba(12, 13, 19, 0.55);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+
+    .stat-label {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 22px;
+      font-weight: 700;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 90;
-      background-color: #05060A;
-      background-image:
-        radial-gradient(ellipse 80% 45% at 15% -5%, rgba(110, 123, 255, 0.16), transparent 65%),
-        radial-gradient(ellipse 65% 40% at 92% 12%, rgba(110, 123, 255, 0.08), transparent 60%);
-      background-attachment: fixed;
+      background: rgba(6, 7, 11, 0.72);
+      backdrop-filter: blur(8px);
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      z-index: 50;
     }
 
-    html:fullscreen #app-shell,
-    html:-webkit-full-screen #app-shell,
-    body.is-fullscreen #app-shell,
-    body.pseudo-fullscreen #app-shell {
-      margin: auto;
-      padding-top: 1.5rem;
-      padding-bottom: 1.5rem;
+    .modal {
+      width: 100%;
+      max-width: 500px;
+      background: #141620;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
     }
 
-    @media (max-width: 767px) {
-      html:fullscreen #app-shell,
-      html:-webkit-full-screen #app-shell,
-      body.is-fullscreen #app-shell,
-      body.pseudo-fullscreen #app-shell {
-        padding-bottom: 6.5rem;
-      }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
     }
 
-    /* Accent utilities */
-    .accent-bg {
-      background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 92%, #ffffff 8%), var(--accent));
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
-    }
-    .accent-text { color: var(--accent); }
-    .accent-soft-bg { background-color: var(--accent-soft); }
-    .accent-border { border-color: var(--accent-border); }
-    .accent-shadow { box-shadow: 0 10px 28px -6px var(--accent-glow); }
-
-    /* Liquid Glass (WWDC 2025 #356) */
-    .glass-card {
-      position: relative;
-      background: var(--lg-surface);
-      backdrop-filter: blur(28px) saturate(165%);
-      -webkit-backdrop-filter: blur(28px) saturate(165%);
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      box-shadow:
-        inset 0 1px 0 var(--lg-highlight),
-        0 14px 36px -12px rgba(0, 0, 0, 0.65);
+    .modal-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-top: 4px;
     }
 
-    .glass-sub {
-      background: var(--lg-sub);
-      backdrop-filter: blur(20px) saturate(150%);
-      -webkit-backdrop-filter: blur(20px) saturate(150%);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 18px;
+      display: grid;
+      place-items: center;
     }
 
-    .liquid-pill-bar {
-      background: rgba(22, 22, 28, 0.72);
-      backdrop-filter: blur(32px) saturate(175%);
-      -webkit-backdrop-filter: blur(32px) saturate(175%);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.2),
-        0 18px 42px -10px rgba(0, 0, 0, 0.78);
+    .modal-box {
+      background: rgba(12, 13, 19, 0.7);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 13px;
     }
 
-    /* Inner dial face for smart-clock timer */
-    .dial-well {
-      background: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.045), rgba(5, 6, 10, 0.92) 72%);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.12),
-        inset 0 -18px 40px rgba(0, 0, 0, 0.65);
+    .kv {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
     }
 
-    /* Sliding pill indicators */
-    .nav-indicator {
-      position: absolute;
-      top: 4px;
-      bottom: 4px;
-      left: 4px;
-      width: calc(50% - 4px);
-      border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
-      transform: translateX(0%);
-      transition: transform 340ms cubic-bezier(0.22, 1.25, 0.36, 1);
-      pointer-events: none;
-      z-index: 0;
+    .kv span:first-child { color: var(--muted); }
+
+    .modal-divider {
+      border: 0;
+      border-top: 1px solid var(--border-soft);
+      margin: 4px 0;
     }
 
-    .day-pill-thumb {
-      position: absolute;
-      top: 2px;
-      bottom: 2px;
-      left: 0;
-      border-radius: 9999px;
-      pointer-events: none;
-      z-index: 0;
-      transition: transform 340ms cubic-bezier(0.2, 0.9, 0.3, 1), width 340ms cubic-bezier(0.2, 0.9, 0.3, 1);
-      will-change: transform, width;
+    .diag-text {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #d7dbea;
     }
 
-    .step-pill-thumb {
-      position: absolute;
-      top: 50%;
-      left: 0;
-      height: 28px;
-      border-radius: 9999px;
-      pointer-events: none;
-      z-index: 0;
-      transition: transform 260ms cubic-bezier(0.2, 0.9, 0.3, 1), width 260ms cubic-bezier(0.2, 0.9, 0.3, 1);
-      will-change: transform, width;
+    .err-raw {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      color: var(--warn);
+      line-height: 1.45;
+      word-break: break-word;
     }
 
-    @keyframes viewFadeSlideIn {
-      0% { opacity: 0; transform: translateY(10px) scale(0.99); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .view-enter {
-      animation: viewFadeSlideIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    .err-raw.ok { color: var(--ok); }
+
+    .rules-box {
+      background: rgba(12, 13, 19, 0.75);
+      border: 1px solid rgba(241, 199, 91, 0.25);
+      border-radius: 14px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    /* Week completion celebration */
-    .celebrate-glow {
-      position: absolute;
-      inset: -40% -20% auto -20%;
-      height: 70%;
-      background: radial-gradient(closest-side, var(--accent-glow), transparent);
-      opacity: 0.65;
-      pointer-events: none;
-    }
-    @keyframes celebratePop {
-      0% { transform: scale(0.92); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-    .celebrate-pop { animation: celebratePop 320ms cubic-bezier(.2,.9,.3,1.2) both; }
-    .celebrate-burst { position: absolute; inset: 0; pointer-events: none; }
-    .celebrate-burst span {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 7px;
-      height: 7px;
-      margin: -3.5px;
-      border-radius: 9999px;
-      background: var(--accent);
-      opacity: 0;
-      animation: celebrateBurst 900ms ease-out forwards;
-    }
-    .celebrate-burst span:nth-child(3n) { background: #FFFFFF; }
-    @keyframes celebrateBurst {
-      0% { transform: translate(0, 0) scale(0.6); opacity: 1; }
-      100% { transform: translate(var(--dx), var(--dy)) scale(1); opacity: 0; }
+    .rules-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--warn);
     }
 
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .btn-copy {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--warn-soft);
+      color: var(--warn);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
 
-    @media (prefers-reduced-motion: reduce) {
-      .nav-indicator, .day-pill-thumb, .step-pill-thumb, .view-enter, .celebrate-pop, .celebrate-burst span {
-        transition: none;
-        animation: none;
-      }
+    pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: #d9deef;
+      overflow-x: auto;
+      background: #0b0c12;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .btn-modal {
+      padding: 11px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      transition: 0.16s ease;
+    }
+
+    .btn-modal:hover { border-color: #3f4663; }
+
+    .btn-modal.primary {
+      background: linear-gradient(135deg, #878bff, #6569ef);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .btn-modal:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 980px) {
+      .grid { grid-template-columns: 1fr; }
+      .phases-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .week-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 560px) {
+      .phases-grid { grid-template-columns: 1fr; }
+      .stats-row { grid-template-columns: 1fr; }
+      .modal-actions { grid-template-columns: 1fr; }
     }
   </style>
 </head>
-<body class="bg-[#05060A] text-[#F5F5F7] antialiased selection:bg-[#6E7BFF]/30">
-
-  <!-- Toast notification matching ChikiTracker -->
-  <div id="toast-container" class="fixed top-6 left-1/2 -translate-x-1/2 z-[130] pointer-events-none transition-all duration-300 opacity-0 -translate-y-2 max-w-[92vw]">
-    <div class="liquid-pill-bar text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-2">
-      <span id="toast-dot" class="w-2 h-2 rounded-full accent-bg shrink-0"></span>
-      <span id="toast-msg" class="truncate">Listo</span>
-    </div>
-  </div>
-
-  <!-- Main Desktop-First Container -->
-  <div id="app-shell" class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-28 md:py-6">
-
-    <!-- Top Liquid Glass Header -->
-    <header class="liquid-pill-bar rounded-[26px] px-4 py-2.5 mb-5 flex items-center justify-between gap-3">
-      <!-- Left: Brand -->
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-2xl accent-bg flex items-center justify-center text-white shadow-lg shrink-0">
-          <!-- Minimalist timer/clapper SVG icon -->
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="13" r="7.5" />
-            <path d="M12 9.5v3.5l2.5 1.5" />
-            <path d="M9 2.5h6" />
-            <path d="M12 2.5v3" />
+<body>
+  <div class="app">
+    <!-- HEADER -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="13" r="8"/>
+            <path d="M12 9v4l2.5 2.5"/>
+            <path d="M9 2h6"/>
           </svg>
         </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-none truncate">SlaxTracker</h1>
-            <button id="sync-status-btn" type="button" onclick="window.openSyncModal()"
-              class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold glass-sub border border-white/10 text-[#C7CAFF] hover:bg-white/10 active:scale-95 transition shrink-0 cursor-pointer"
-              title="Ver estado y diagnóstico de Firebase" aria-label="Estado de sincronización con Firebase">
-              <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-[#6E7BFF] animate-pulse shrink-0"></span>
-              <span id="sync-status-label">Conectando…</span>
+        <div>
+          <div class="brand-title-row">
+            <span class="brand-title">SlaxTracker</span>
+            <button id="syncPill" class="sync-pill" type="button" title="Ver estado de Firebase">
+              <span class="dot"></span>
+              <span id="syncPillText">Sin sync</span>
             </button>
           </div>
-          <p class="text-[11px] text-[#A1A1A6] mt-0.5 font-medium truncate">Estudio de animación · @Slax_toti</p>
+          <div class="brand-sub">Estudio de animación · @Slax_toti</div>
         </div>
       </div>
 
-      <!-- Center: Desktop Sliding Segmented Switch -->
-      <nav aria-label="Navegación principal" class="hidden md:grid relative grid-cols-2 items-center bg-black/45 p-1 rounded-full border border-white/10 w-[236px] h-10 shrink-0">
-        <div id="desktop-nav-indicator" class="nav-indicator" aria-hidden="true"></div>
-        <button id="desk-tab-work" type="button" onclick="window.switchTab('work')"
-          class="relative z-10 h-full rounded-full text-xs font-bold text-white transition-colors flex items-center justify-center gap-1.5">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-          <span>Trabajo</span>
-        </button>
-        <button id="desk-tab-progress" type="button" onclick="window.switchTab('progress')"
-          class="relative z-10 h-full rounded-full text-xs font-semibold text-[#A1A1A6] hover:text-white transition-colors flex items-center justify-center gap-1.5">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-          <span>Progreso</span>
-        </button>
+      <nav class="nav-tabs" aria-label="Vistas">
+        <button id="tabTrabajo" class="tab-btn active" type="button">Trabajo</button>
+        <button id="tabProgreso" class="tab-btn" type="button">Progreso</button>
       </nav>
 
-      <!-- Right: Today pill, Mute toggle, Fullscreen button -->
-      <div class="flex items-center gap-2 shrink-0">
-        <span id="today-date-pill" class="hidden sm:inline-flex items-center gap-1.5 glass-sub px-3 py-1.5 rounded-full text-[11px] font-semibold text-[#A1A1A6]">
-          <span class="w-1.5 h-1.5 rounded-full bg-[#6E7BFF]"></span>
-          <span id="today-date-text">Hoy</span>
-        </span>
-        <button id="btn-mute" type="button" onclick="window.toggleMute()" title="Silenciar / Activar sonido"
-          class="w-9 h-9 rounded-full glass-sub flex items-center justify-center text-white/85 hover:text-white active:scale-95 transition">
-          <svg id="icon-sound-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></svg>
-          <svg id="icon-sound-off" class="w-4 h-4 hidden text-[#A1A1A6]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6"/></svg>
-        </button>
-        <button id="btn-fullscreen" type="button" onclick="window.toggleFullscreen()"
-          class="glass-sub px-3.5 h-9 rounded-full text-xs font-semibold text-white/90 hover:text-white hover:bg-white/10 active:scale-95 transition flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/></svg>
-          <span class="hidden sm:inline" id="fs-label">Pantalla completa</span>
-        </button>
+      <div class="top-actions">
+        <span id="datePill" class="chip-btn date-pill">• Hoy</span>
+        <button id="soundToggle" class="chip-btn" type="button" title="Activar/silenciar sonido">🔊</button>
+        <button id="fullscreenBtn" class="chip-btn" type="button">⛶ Pantalla completa</button>
       </div>
     </header>
 
-    <!-- =================================================================== -->
-    <!-- VIEW 1: TRABAJO (Desktop 2-column grid)                             -->
-    <!-- =================================================================== -->
-    <main id="view-work" class="grid grid-cols-1 lg:grid-cols-[430px_1fr] gap-5 items-start">
-
-      <!-- Left Column: Smart-Clock Radial Tick Timer -->
-      <section class="glass-card rounded-[34px] p-5 sm:p-6 flex flex-col gap-5">
-        <!-- Top badge row -->
-        <div class="flex items-center justify-between gap-2">
-          <span id="block-badge" class="text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full accent-soft-bg accent-text border accent-border">
-            BLOQUE 1 / 12 · 30 MIN
-          </span>
-          <span id="status-pill" class="text-[11px] font-semibold px-3 py-1 rounded-full glass-sub text-[#A1A1A6] flex items-center gap-1.5">
-            <span id="status-dot" class="w-1.5 h-1.5 rounded-full bg-[#A1A1A6]"></span>
-            <span id="status-text">Listo</span>
-          </span>
+    <!-- VISTA TRABAJO -->
+    <main id="viewTrabajo" class="grid">
+      <!-- PANEL IZQUIERDO: CRONÓMETRO -->
+      <section class="card">
+        <div class="timer-head">
+          <span id="blockLabel" class="pill pill-accent">BLOQUE 1 / 12 · 30 MIN</span>
+          <span id="runStatus" class="pill pill-status">• En pausa</span>
         </div>
 
-        <!-- 310px Radial Tick Dial -->
-        <div class="dial-well rounded-full w-[290px] h-[290px] sm:w-[310px] sm:h-[310px] mx-auto relative flex items-center justify-center p-2">
-          <svg id="tick-svg" class="w-full h-full -rotate-90" viewBox="0 0 260 260" aria-hidden="true"></svg>
-          <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-8 pointer-events-none">
-            <div id="dial-countdown" class="text-[3.4rem] sm:text-[3.75rem] font-extrabold tracking-tight tabular-nums leading-none text-white">30:00</div>
-            <div id="dial-phase" class="mt-2.5 text-xs font-bold accent-text uppercase tracking-wider max-w-[190px] truncate">4. SFX y música</div>
-            <div id="dial-daily-total" class="mt-1 text-[11px] font-medium text-[#A1A1A6] tabular-nums">00:00:00 / 06:00:00</div>
+        <div class="dial-wrap">
+          <svg class="dial-svg" viewBox="0 0 280 280" aria-hidden="true">
+            <g id="dialTicks"></g>
+          </svg>
+          <div class="dial-center">
+            <div id="timerDisplay" class="timer-display">30:00</div>
+            <div id="timerPhase" class="timer-phase">1. IDEACIÓN</div>
+            <div id="timerTotal" class="timer-total">00:00:00 / 06:00:00</div>
           </div>
         </div>
 
-        <!-- Controls: Reset / Large Play-Pause / +30m quick complete -->
-        <div class="flex items-center justify-center gap-5">
-          <button type="button" onclick="window.resetCurrentBlock()" title="Reiniciar bloque actual (30 min)"
-            class="w-12 h-12 rounded-full glass-sub flex items-center justify-center text-white/80 hover:text-white hover:bg-white/15 active:scale-95 transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" />
+        <div class="controls">
+          <button id="resetBtn" class="ctrl-circle" type="button" title="Reiniciar bloque de 30 min">↺</button>
+          <button id="playPauseBtn" class="ctrl-play" type="button" title="Iniciar o pausar (Espacio)">
+            <svg id="playIcon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="7,5 19,12 7,19"/>
+            </svg>
+            <svg id="pauseIcon" class="hidden" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="5" width="4.5" height="14" rx="1"/>
+              <rect x="13.5" y="5" width="4.5" height="14" rx="1"/>
             </svg>
           </button>
-
-          <button id="btn-play-pause" type="button" onclick="window.toggleTimer()" title="Iniciar / Pausar (Espacio)"
-            class="w-16 h-16 rounded-full accent-bg accent-shadow flex items-center justify-center text-white active:scale-95 transition">
-            <svg id="icon-play" class="w-7 h-7 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-            <svg id="icon-pause" class="w-7 h-7 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
-          </button>
-
-          <button type="button" onclick="window.quickCompleteBlock()" title="Completar bloque de 30 min ahora"
-            class="w-12 h-12 rounded-full glass-sub flex items-center justify-center text-xs font-extrabold text-white/85 hover:text-white hover:bg-white/15 active:scale-95 transition">
-            +30m
-          </button>
+          <button id="add30Btn" class="ctrl-circle" type="button" title="Registrar +30 min en la fase activa">+30m</button>
         </div>
 
-        <!-- Daily progress bar + Sunday carryover -->
-        <div class="glass-sub rounded-2xl p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between text-xs font-bold">
-            <span class="text-white">Meta diaria (6 h)</span>
-            <span id="daily-goal-label" class="accent-text tabular-nums">0.0 / 6.0 h · 0/12 bloques</span>
+        <div class="goal-box">
+          <div class="goal-row">
+            <strong>Meta diaria (6 h)</strong>
+            <span id="goalSummary" class="accent">0.0 / 6.0 h · 0/12 bloques</span>
           </div>
-          <div class="w-full h-2 bg-black/50 rounded-full overflow-hidden border border-white/10">
-            <div id="daily-goal-bar" class="h-full bg-[#6E7BFF] rounded-full transition-all duration-500" style="width: 0%"></div>
+          <div class="progress-track">
+            <div id="goalBar" class="progress-fill"></div>
           </div>
-          <div class="flex items-center justify-between text-[11px] text-[#A1A1A6]">
-            <span>Carreo domingo (Lun–Sáb):</span>
-            <span id="work-carryover-label" class="font-bold text-white/90 tabular-nums">0.0 h</span>
+          <div class="goal-row">
+            <span class="muted">Correo domingo (Lun–Sáb):</span>
+            <strong id="weekHoursText">0.0 h</strong>
           </div>
         </div>
 
-        <!-- Shortcut + Test loud sound -->
-        <div class="flex items-center justify-between gap-2 -mt-2 text-[11px] text-[#A1A1A6]/85">
-          <span class="hidden lg:inline">Atajo: <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-white font-semibold">Espacio</kbd> iniciar/pausar</span>
-          <button type="button" onclick="window.testNotificationSound()"
-            class="ml-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full glass-sub text-[10px] font-bold text-white/85 hover:text-white hover:bg-white/15 active:scale-95 transition">
-            <svg class="w-3 h-3 accent-text" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-            <span>Probar alarma</span>
-          </button>
+        <div class="timer-footer">
+          <span>Atajo: <kbd>Espacio</kbd> iniciar/pausar</span>
+          <button id="testAlarmBtn" class="alarm-btn" type="button">🔔 Probar alarma</button>
         </div>
       </section>
 
-      <!-- Right Column: Pipeline + Today Logs -->
-      <div class="flex flex-col gap-5">
-
-        <!-- 1. Pipeline de Animación (6 Fases) -->
-        <section class="glass-card rounded-[28px] p-5 space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-2">
-                <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#A1A1A6]">Pipeline de Animación · 6 Fases</span>
-                <span id="pipeline-blocks-badge" class="text-[10px] font-bold accent-text accent-soft-bg px-2 py-0.5 rounded-full">0 bloques semana</span>
-              </div>
-              <input id="project-title-input" type="text"
-                aria-label="Título del proyecto activo"
-                class="mt-1 w-full bg-transparent text-lg sm:text-xl font-extrabold text-white tracking-tight focus:outline-none focus:ring-1 focus:ring-[#6E7BFF]/50 rounded-lg px-1 -ml-1 transition"
-                placeholder="Título del proyecto activo..." />
-            </div>
-
-            <!-- Sliding step pills 1..6 matching ChikiTracker -->
-            <div id="step-pills-track" class="relative flex items-center gap-1.5 py-1 shrink-0">
-              <div id="step-pill-thumb" class="step-pill-thumb accent-bg shadow-md" aria-hidden="true"></div>
-            </div>
-          </div>
-
-          <!-- 2x3 Phase Cards Grid -->
-          <div id="phases-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
-
-          <!-- Optional short note for the active block -->
-          <div class="flex items-center gap-2 glass-sub rounded-2xl px-3.5 py-2.5">
-            <svg class="w-4 h-4 text-[#A1A1A6] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-            <input id="block-note-input" type="text" maxlength="80"
-              placeholder="Nota breve del bloque (opcional: escena, ajuste, cambio...)"
-              class="w-full bg-transparent text-xs text-white placeholder-[#A1A1A6] focus:outline-none" />
-          </div>
-        </section>
-
-        <!-- 2. Registros de Hoy -->
-        <section class="glass-card rounded-[28px] p-5 space-y-3.5">
-          <div class="flex items-center justify-between gap-2">
+      <!-- PANEL DERECHO: PIPELINE Y REGISTROS -->
+      <div class="right-col">
+        <section class="card">
+          <div class="pipeline-top">
             <div>
-              <h2 class="text-base font-extrabold text-white">Registros de hoy</h2>
-              <p class="text-xs text-[#A1A1A6]">Se guarda automáticamente un bloque al cumplir 30 minutos</p>
+              <div class="eyebrow-row">
+                <span class="eyebrow">PIPELINE DE ANIMACIÓN · 6 FASES</span>
+                <span id="weekBlocksPill" class="pill pill-accent">0 bloques semana</span>
+              </div>
+              <h1 id="projectTitle" class="project-title">¿Cuál es el crimen más inocente?</h1>
             </div>
-            <span id="today-logs-badge" class="text-xs font-bold accent-text accent-soft-bg border accent-border px-3 py-1 rounded-full shrink-0">0 bloques · 0.0 h</span>
+            <div id="stepDots" class="step-dots"></div>
           </div>
 
-          <div id="today-logs-list" class="space-y-2 max-h-[270px] overflow-y-auto no-scrollbar pr-0.5"></div>
+          <div id="phasesGrid" class="phases-grid"></div>
+
+          <input
+            id="blockNote"
+            class="note-input"
+            type="text"
+            placeholder="Nota breve del bloque (opcional: escena, ajuste, cambio...)"
+          />
         </section>
 
+        <section class="card">
+          <div class="logs-head">
+            <div>
+              <h2 class="logs-title">Registros de hoy</h2>
+              <p class="logs-sub">Se guarda automáticamente un bloque al cumplir 30 minutos</p>
+            </div>
+            <span id="todayBadge" class="pill pill-accent">0 bloques · 0.0 h</span>
+          </div>
+
+          <div id="logsList" class="logs-list"></div>
+        </section>
       </div>
     </main>
 
-    <!-- =================================================================== -->
-    <!-- VIEW 2: PROGRESO (Desktop 2-column layout inspired by ChikiTracker) -->
-    <!-- =================================================================== -->
-    <main id="view-progress" class="hidden space-y-5">
-
-      <!-- Top Row: Constancia Semanal + Semanas Completadas -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <!-- Card A: Constancia Semanal -->
-        <section class="glass-card rounded-[28px] p-5 space-y-4">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <h2 class="text-base font-extrabold text-white">Constancia Semanal</h2>
-              <p class="text-xs text-[#A1A1A6]">Meta semanal: 36.0 h (Lunes a Sábado × 6 h)</p>
-            </div>
-            <span id="carryover-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full glass-sub text-[#A1A1A6] shrink-0">
-              Pendiente para domingo: 0.0 h
-            </span>
-          </div>
-
-          <div class="space-y-2">
-            <div class="flex justify-between text-xs font-bold">
-              <span class="text-[#6E7BFF]">Santi · @Slax_toti</span>
-              <span id="weekly-hours-text" class="text-white tabular-nums">0.0 / 36.0 h</span>
-            </div>
-            <div class="w-full h-3 bg-black/50 rounded-full overflow-hidden border border-white/10">
-              <div id="weekly-hours-bar" class="h-full bg-[#6E7BFF] rounded-full transition-all duration-500" style="width: 0%"></div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2.5 pt-1">
-            <div class="glass-sub rounded-2xl p-3 text-center">
-              <div id="stat-days-met" class="text-xl font-extrabold text-white">0 / 6</div>
-              <div class="text-[10px] text-[#A1A1A6] font-semibold uppercase tracking-wider mt-0.5">Días en meta</div>
-            </div>
-            <div class="glass-sub rounded-2xl p-3 text-center">
-              <div id="stat-total-blocks" class="text-xl font-extrabold text-white">0</div>
-              <div class="text-[10px] text-[#A1A1A6] font-semibold uppercase tracking-wider mt-0.5">Bloques 30m</div>
-            </div>
-            <div class="glass-sub rounded-2xl p-3 text-center">
-              <div id="stat-carryover-num" class="text-xl font-extrabold accent-text">0.0 h</div>
-              <div class="text-[10px] text-[#A1A1A6] font-semibold uppercase tracking-wider mt-0.5">Carreo dom</div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Card B: Semanas Completadas -->
-        <section class="glass-card rounded-[28px] p-5 flex flex-col justify-between gap-4">
-          <div class="flex items-start justify-between gap-3">
-            <div>
-              <h2 class="text-base font-extrabold text-white">Semanas completadas</h2>
-              <p class="text-xs text-[#A1A1A6]">Se suman al pulsar «Reiniciar semana» el domingo</p>
-            </div>
-            <svg class="w-7 h-7 accent-text shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/>
-              <path d="M17 5h3v2a3 3 0 0 1-3 3"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/>
-            </svg>
-          </div>
-
-          <div class="flex items-end justify-between gap-4 flex-wrap">
-            <div class="glass-sub rounded-3xl px-5 py-3.5 border border-[#6E7BFF]/35 flex items-baseline gap-2">
-              <span id="completed-weeks-num" class="text-4xl font-extrabold text-white tracking-tight leading-none">0</span>
-              <span id="completed-weeks-label" class="text-xs font-semibold text-[#A1A1A6]">semanas</span>
-            </div>
-
-            <button type="button" onclick="window.openResetWeekConfirm()"
-              class="accent-bg accent-shadow text-white font-extrabold text-sm px-5 py-3.5 rounded-full active:scale-95 transition">
-              Reiniciar semana
-            </button>
-          </div>
-        </section>
-      </div>
-
-      <!-- Middle: Horizontal 7-Day Selector Strip (ChikiTracker Style) -->
-      <nav aria-label="Días de la semana" class="glass-card rounded-[24px] p-1.5">
-        <div id="day-pills" class="relative grid grid-cols-7 gap-1">
-          <div id="day-pill-thumb" class="day-pill-thumb accent-bg shadow-md" aria-hidden="true"></div>
-        </div>
-      </nav>
-
-      <!-- Bottom 2-column grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-5 items-start">
-
-        <!-- Selected Day Card -->
-        <section class="glass-card rounded-[28px] p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <div class="flex items-center gap-2">
-                <span id="sel-day-badge" class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full accent-soft-bg accent-text border accent-border">DÍA 1</span>
-                <span id="sel-day-hours" class="text-xs font-bold text-[#A1A1A6] tabular-nums">0.0 / 6.0 h</span>
-              </div>
-              <h3 id="sel-day-title" class="text-lg font-extrabold text-white mt-1">Lunes</h3>
-            </div>
-
-            <button type="button" onclick="window.addManualBlockToSelectedDay()"
-              class="glass-sub hover:bg-white/10 text-white text-xs font-bold px-3.5 py-2 rounded-full active:scale-95 transition flex items-center gap-1.5">
-              <span>+ Añadir 30 min</span>
-            </button>
-          </div>
-
-          <div class="w-full h-2 bg-black/50 rounded-full overflow-hidden border border-white/10">
-            <div id="sel-day-bar" class="h-full bg-[#6E7BFF] rounded-full transition-all duration-500" style="width: 0%"></div>
-          </div>
-
-          <div id="sel-day-logs" class="space-y-2 max-h-[300px] overflow-y-auto no-scrollbar pr-0.5"></div>
-        </section>
-
-        <!-- Phase Breakdown Card -->
-        <section class="glass-card rounded-[28px] p-5 space-y-4">
-          <div>
-            <h3 class="text-base font-extrabold text-white">Desglose por Fase</h3>
-            <p class="text-xs text-[#A1A1A6]">Horas acumuladas esta semana en cada etapa</p>
-          </div>
-          <div id="phase-breakdown-list" class="space-y-3.5"></div>
-        </section>
-
-      </div>
-    </main>
-
-  </div>
-
-  <!-- Mobile Bottom Floating Dock -->
-  <footer class="md:hidden fixed bottom-3 inset-x-0 z-40 px-4 pointer-events-none">
-    <div class="relative max-w-xs mx-auto grid grid-cols-2 h-15 liquid-pill-bar rounded-full p-1.5 pointer-events-auto">
-      <div id="mobile-nav-indicator" class="nav-indicator" aria-hidden="true"></div>
-      <button id="mob-tab-work" type="button" onclick="window.switchTab('work')"
-        class="relative z-10 flex flex-col items-center justify-center gap-0.5 py-2 rounded-full accent-text transition">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-        <span class="text-[11px] font-bold">Trabajo</span>
-      </button>
-      <button id="mob-tab-progress" type="button" onclick="window.switchTab('progress')"
-        class="relative z-10 flex flex-col items-center justify-center gap-0.5 py-2 rounded-full text-[#A1A1A6] transition">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-        <span class="text-[11px] font-bold">Progreso</span>
-      </button>
-    </div>
-  </footer>
-
-  <!-- Active Break Modal (5 min, emerald #30D158) -->
-  <div id="break-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/80 backdrop-blur-2xl px-4" role="dialog" aria-modal="true" aria-labelledby="break-modal-title">
-    <div class="w-full max-w-md glass-card rounded-[32px] p-6 space-y-5 celebrate-pop border border-[#30D158]/35">
-      <div class="text-center space-y-1">
-        <span class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-[#30D158]/15 text-[#30D158] border border-[#30D158]/40">
-          Bloque de 30 min guardado
-        </span>
-        <h2 id="break-modal-title" class="text-2xl font-extrabold text-white tracking-tight pt-1">Pausa activa · 5 min</h2>
-      </div>
-
-      <!-- Mini emerald dial -->
-      <div class="dial-well rounded-full w-44 h-44 mx-auto relative flex items-center justify-center p-2">
-        <svg id="break-tick-svg" class="w-full h-full -rotate-90" viewBox="0 0 180 180" aria-hidden="true"></svg>
-        <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-          <div id="break-countdown" class="text-3xl font-extrabold text-[#30D158] tabular-nums leading-none">05:00</div>
-          <div class="text-[10px] text-[#A1A1A6] font-semibold uppercase tracking-wider mt-1">Descanso</div>
-        </div>
-      </div>
-
-      <p id="break-tip" class="text-xs text-[#A1A1A6] leading-relaxed glass-sub rounded-2xl p-3.5 text-center">
-        Relaja hombros y muñecas, toma agua y aplica la regla 20-20-20: mira un punto lejano durante 20 segundos.
-      </p>
-
-      <div class="space-y-1.5">
-        <label for="break-next-phase" class="text-[11px] font-bold text-[#A1A1A6] uppercase tracking-wider">Siguiente fase al continuar</label>
-        <select id="break-next-phase" class="w-full glass-sub rounded-2xl px-3.5 py-2.5 text-sm font-semibold text-white bg-[#1a1c24] focus:outline-none focus:ring-2 focus:ring-[#30D158]/50"></select>
-      </div>
-
-      <div class="grid grid-cols-[1fr_auto] gap-2.5">
-        <button type="button" onclick="window.continueAfterBreak()"
-          class="py-3.5 px-4 rounded-full font-extrabold text-sm text-[#05060A] bg-[#30D158] hover:brightness-105 active:scale-95 transition">
-          Continuar siguiente bloque (30m)
-        </button>
-        <button type="button" onclick="window.dismissBreakToReady()"
-          class="py-3.5 px-4 rounded-full font-bold text-xs glass-sub text-white/85 hover:text-white active:scale-95 transition">
-          Pausar
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Firebase Sync & Diagnostic Modal -->
-  <div id="sync-modal" class="fixed inset-0 z-[108] hidden items-center justify-center bg-black/75 backdrop-blur-xl px-4" role="dialog" aria-modal="true" onclick="if (event.target === this) window.closeSyncModal()">
-    <div class="w-full max-w-md glass-card rounded-[30px] p-6 space-y-4 celebrate-pop">
-      <div class="flex items-start justify-between gap-3">
+    <!-- VISTA PROGRESO -->
+    <section id="viewProgreso" class="card hidden">
+      <div class="pipeline-top">
         <div>
-          <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#A1A1A6]">Sincronización en la nube</span>
-          <h3 class="text-lg font-extrabold text-white mt-0.5">Estado de Firebase</h3>
+          <span class="eyebrow">SEGUIMIENTO SEMANAL · SOLO LECTURA EN DÍAS PASADOS</span>
+          <h2 class="project-title">Progreso de estudio</h2>
         </div>
-        <button type="button" onclick="window.closeSyncModal()" aria-label="Cerrar"
-          class="w-8 h-8 rounded-full glass-sub flex items-center justify-center text-white/75 hover:text-white transition">✕</button>
+        <button id="completeWeekBtn" class="chip-btn date-pill" type="button">Cerrar semana</button>
       </div>
 
-      <div class="glass-sub rounded-2xl p-4 space-y-2 text-xs">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[#A1A1A6]">Proyecto / doc:</span>
-          <span class="font-mono text-[11px] text-white/95 truncate">slaxtracker / studio_state</span>
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-label">Horas acumuladas (Lun–Sáb)</div>
+          <div id="statWeekHours" class="stat-value">0.0 h</div>
         </div>
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[#A1A1A6]">Estado actual:</span>
-          <span id="sync-modal-badge" class="font-extrabold text-[#6E7BFF]">Conectando…</span>
+        <div class="stat-box">
+          <div class="stat-label">Bloques de hoy</div>
+          <div id="statTodayBlocks" class="stat-value">0 / 12</div>
         </div>
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[#A1A1A6]">Última sync:</span>
-          <span id="sync-modal-time" class="font-semibold text-white/90 tabular-nums">—</span>
-        </div>
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[#A1A1A6]">Registros locales:</span>
-          <span id="sync-modal-local" class="font-semibold text-white/90 tabular-nums">0</span>
-        </div>
-        <div class="pt-2 border-t border-white/10">
-          <p id="sync-modal-message" class="text-[11px] leading-relaxed text-white/90">Verificando conexión con Cloud Firestore…</p>
-          <p id="sync-modal-code" class="hidden mt-1.5 font-mono text-[10px] text-amber-300 break-words"></p>
+        <div class="stat-box">
+          <div class="stat-label">Semanas completadas</div>
+          <div id="statCompletedWeeks" class="stat-value">0</div>
         </div>
       </div>
 
-      <div id="sync-rules-box" class="hidden glass-sub rounded-2xl p-3.5 space-y-2 border border-amber-400/30">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-bold text-amber-300">Reglas sugeridas en Firestore → Rules</span>
-          <button type="button" onclick="window.copySuggestedRules()"
-            class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-200 hover:bg-amber-400/30 transition">
-            Copiar
-          </button>
+      <div id="weekGrid" class="week-grid"></div>
+    </section>
+  </div>
+
+  <!-- MODAL FIREBASE -->
+  <div id="fbModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="fbModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">SINCRONIZACIÓN EN LA NUBE</div>
+          <h2 id="fbModalTitle" class="modal-title">Estado de Firebase</h2>
         </div>
-        <pre id="sync-rules-code" class="text-[10px] font-mono text-white/90 bg-black/50 rounded-xl p-2.5 overflow-x-auto leading-relaxed">rules_version = '2';
+        <button id="closeModalBtn" class="modal-close" type="button" aria-label="Cerrar">×</button>
+      </div>
+
+      <div class="modal-box">
+        <div class="kv"><span>Proyecto / doc:</span><strong>slaxtracker / studio_state</strong></div>
+        <div class="kv"><span>Estado actual:</span><strong id="modalStatus" style="color:var(--warn)">Sin sync</strong></div>
+        <div class="kv"><span>Última sync:</span><strong id="modalLastSync">Sin sincronizar aún</strong></div>
+        <div class="kv"><span>Registros locales:</span><strong id="modalLocalCount">0 bloques</strong></div>
+        <hr class="modal-divider" />
+        <p id="modalDiag" class="diag-text">
+          Pulsa «Probar conexión» para verificar el acceso a Cloud Firestore sin sobrescribir tus datos locales.
+        </p>
+        <div id="modalRaw" class="err-raw"></div>
+      </div>
+
+      <div class="rules-box">
+        <div class="rules-head">
+          <span>Reglas sugeridas en Firestore → Rules</span>
+          <button id="copyRulesBtn" class="btn-copy" type="button">Copiar</button>
+        </div>
+        <pre id="rulesCode">rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /slaxtracker/studio_state {
@@ -680,70 +1096,29 @@ service cloud.firestore {
 }</pre>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        <button type="button" onclick="window.runManualDiagnostic()"
-          class="py-2.5 px-3 rounded-full text-xs font-bold glass-sub text-white hover:bg-white/15 active:scale-95 transition">
-          Probar conexión
-        </button>
-        <button type="button" onclick="window.forceUploadNow()"
-          class="py-2.5 px-3 rounded-full text-xs font-extrabold accent-bg text-white accent-shadow active:scale-95 transition">
-          Subir datos
-        </button>
-        <button type="button" onclick="window.forceDownloadNow()"
-          class="py-2.5 px-3 rounded-full text-xs font-bold glass-sub text-white hover:bg-white/15 active:scale-95 transition">
-          Traer nube
-        </button>
+      <div class="modal-actions">
+        <button id="btnTestConn" class="btn-modal" type="button">Probar conexión</button>
+        <button id="btnPushCloud" class="btn-modal primary" type="button">Subir datos</button>
+        <button id="btnPullCloud" class="btn-modal" type="button">Traer nube</button>
       </div>
     </div>
   </div>
 
-  <!-- Reset Week Confirmation Modal (no native confirm()) -->
-  <div id="confirm-reset-modal" class="fixed inset-0 z-[105] hidden items-center justify-center bg-black/75 backdrop-blur-xl px-4" role="dialog" aria-modal="true">
-    <div class="w-full max-w-sm glass-card rounded-[30px] p-6 text-center space-y-4 celebrate-pop">
-      <h3 class="text-lg font-extrabold text-white">¿Reiniciar la semana?</h3>
-      <p class="text-xs text-[#A1A1A6] leading-relaxed">
-        Se sumará <strong class="text-white">+1</strong> a tus semanas completadas y se limpiarán los bloques de lunes a domingo para comenzar la nueva semana.
-      </p>
-      <div class="grid grid-cols-2 gap-2.5 pt-1">
-        <button type="button" onclick="window.closeResetWeekConfirm()" class="py-3 rounded-full text-xs font-bold glass-sub text-white hover:bg-white/15 transition">Cancelar</button>
-        <button type="button" onclick="window.confirmResetWeek()" class="py-3 rounded-full text-xs font-extrabold accent-bg text-white accent-shadow transition">Sí, reiniciar</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Week Completion Celebration Modal -->
-  <div id="week-celebration" class="fixed inset-0 z-[110] hidden items-center justify-center bg-black/75 backdrop-blur-xl px-5" role="dialog" aria-modal="true" onclick="if (event.target === this) window.closeWeekCelebration()">
-    <div class="relative w-full max-w-sm glass-card rounded-[32px] p-6 text-center space-y-4 celebrate-pop overflow-hidden">
-      <div class="celebrate-glow"></div>
-      <div class="relative w-24 h-24 mx-auto">
-        <div id="celebration-burst" class="celebrate-burst" aria-hidden="true"></div>
-        <div class="relative w-24 h-24 rounded-full accent-bg text-white flex flex-col items-center justify-center shadow-lg">
-          <span id="celebration-count" class="text-4xl font-extrabold leading-none">1</span>
-        </div>
-      </div>
-      <div class="space-y-1.5 relative">
-        <h3 class="text-xl font-extrabold text-white tracking-tight">¡Semana completada!</h3>
-        <p class="text-sm font-bold accent-text"><span id="celebration-count-label">semana completada</span></p>
-        <p class="text-xs text-[#A1A1A6] leading-relaxed">Excelente constancia. Los registros semanales se reiniciaron para arrancar tu próximo ciclo de producción.</p>
-      </div>
-      <button type="button" onclick="window.closeWeekCelebration()" class="relative w-full py-3.5 rounded-full text-sm font-extrabold accent-bg text-white active:scale-95 transition">¡Vamos!</button>
-    </div>
-  </div>
-
+  <!-- LÓGICA DE LA APP + FIREBASE MODULAR SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import {
-      initializeFirestore,
+      getFirestore,
       doc,
+      getDoc,
       setDoc,
-      getDocFromServer,
-      onSnapshot,
-      memoryLocalCache
+      serverTimestamp
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-    // Configuración de Firebase para SlaxTracker
+    // IMPORTANTE: Pega aquí tu API key vigente desde Firebase Console → Configuración del proyecto → Tus apps.
+    // (Se deja como marcador porque GitHub envió alerta de seguridad por la clave expuesta en el repo.)
     const firebaseConfig = {
-      apiKey: "AIzaSyDZLyfzTBS3suVK6gtYkN6ls8-zzpmZUQY",
+      apiKey: "PEGA_AQUI_TU_API_KEY_VIGENTE",
       authDomain: "slaxtracker.firebaseapp.com",
       projectId: "slaxtracker",
       storageBucket: "slaxtracker.firebasestorage.app",
@@ -752,1285 +1127,572 @@ service cloud.firestore {
       measurementId: "G-WL1E788QD0"
     };
 
-    const FIRESTORE_COLLECTION = "slaxtracker";
-    const FIRESTORE_DOC = "studio_state";
-
-    // Inicializar Firebase App y Cloud Firestore con auto-detección de long-polling
-    // (evita bloqueos silenciosos de WebChannel en proxies, extensiones o modo incógnito)
-    const app = initializeApp(firebaseConfig);
-    let analytics = null;
-    let analyticsLogEvent = null;
-
-    // Carga opcional y dinámica de Analytics para que ningún bloqueador de anuncios detenga Firestore
-    if (window.location.protocol === "http:" || window.location.protocol === "https:") {
-      setTimeout(() => {
-        import("https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js")
-          .then((mod) => {
-            try {
-              analytics = mod.getAnalytics(app);
-              analyticsLogEvent = mod.logEvent;
-            } catch (_) {}
-          })
-          .catch(() => {});
-      }, 0);
-    }
-
-    let db = null;
-    let stateDocRef = null;
-    try {
-      db = initializeFirestore(app, {
-        experimentalAutoDetectLongPolling: true,
-        localCache: memoryLocalCache()
-      });
-      stateDocRef = doc(db, FIRESTORE_COLLECTION, FIRESTORE_DOC);
-    } catch (err) {
-      console.warn("No se pudo inicializar Cloud Firestore:", err);
-    }
-
-    const STORAGE_KEY = "slax_tracker_studio_v1";
-    const BLOCK_SEC = 30 * 60;      // 30-minute work block
-    const BREAK_SEC = 5 * 60;       // 5-minute active break
-    const DAY_GOAL_SEC = 6 * 3600;  // 6 hours daily (12 blocks)
-    const WEEK_GOAL_HOURS = 36;     // Mon-Sat × 6h
-    const CLIENT_ID = `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
-
-    const DAYS = [
-      { key: "mon", short: "Lun", full: "Lunes", dayNum: "DÍA 1", jsDay: 1 },
-      { key: "tue", short: "Mar", full: "Martes", dayNum: "DÍA 2", jsDay: 2 },
-      { key: "wed", short: "Mié", full: "Miércoles", dayNum: "DÍA 3", jsDay: 3 },
-      { key: "thu", short: "Jue", full: "Jueves", dayNum: "DÍA 4", jsDay: 4 },
-      { key: "fri", short: "Vie", full: "Viernes", dayNum: "DÍA 5", jsDay: 5 },
-      { key: "sat", short: "Sáb", full: "Sábado", dayNum: "DÍA 6", jsDay: 6 },
-      { key: "sun", short: "Dom", full: "Domingo", dayNum: "DÍA 7", jsDay: 0 }
-    ];
+    const STORAGE_KEY = "slaxtracker_state_v1";
+    const BLOCK_SECONDS = 30 * 60;
+    const DAILY_GOAL_SECONDS = 6 * 3600;
+    const DAILY_GOAL_BLOCKS = 12;
 
     const PHASES = [
-      { id: 0, num: 1, title: "Ideación", hint: "Concepto y ángulo creativo" },
-      { id: 1, num: 2, title: "Estructuración, guion y planeación de subida", hint: "Guion, SEO y miniatura" },
-      { id: 2, num: 3, title: "Voz en off", hint: "Grabación y limpieza" },
-      { id: 3, num: 4, title: "SFX y música", hint: "Diseño sonoro y stems" },
-      { id: 4, num: 5, title: "Animatic", hint: "Tiempos y cámara" },
-      { id: 5, num: 6, title: "Animación y blender", hint: "Animación y acabado" }
+      { id: 1, name: "Ideación", desc: "Concepto y ángulo creativo" },
+      { id: 2, name: "Estructuración, guion y planeación de subida", desc: "Guion, SEO y miniatura" },
+      { id: 3, name: "Voz en off", desc: "Grabación y limpieza" },
+      { id: 4, name: "SFX y música", desc: "Diseño sonoro y stems" },
+      { id: 5, name: "Animatic", desc: "Tiempos y cámara" },
+      { id: 6, name: "Animación y blender", desc: "Animación y acabado" }
     ];
 
-    const BREAK_TIPS = [
-      "Estira muñecas, dedos y antebrazos durante 30 segundos (clave para animación y teclado).",
-      "Aplica la regla 20-20-20: mira un objeto lejano durante 20 segundos para descansar la vista.",
-      "Ponte de pie, relaja los hombros, respira profundo y toma un vaso de agua."
-    ];
+    const WEEK_DAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 
-    function getTodayKey() {
-      const js = new Date().getDay();
-      return (DAYS.find(d => d.jsDay === js) || DAYS[0]).key;
+    function todayKey() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
     }
 
-    function createEmptyDays() {
-      const obj = {};
-      DAYS.forEach(d => { obj[d.key] = { entries: [] }; });
-      return obj;
+    function getMondayIndex(date = new Date()) {
+      return (date.getDay() + 6) % 7; // 0 = Lun ... 6 = Dom
     }
 
-    function countTotalEntries(daysObj) {
-      if (!daysObj || typeof daysObj !== "object") return 0;
-      return DAYS.reduce((acc, d) => acc + (Array.isArray(daysObj[d.key]?.entries) ? daysObj[d.key].entries.length : 0), 0);
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function normalizeDays(rawDays) {
-      const days = { ...createEmptyDays(), ...(rawDays && typeof rawDays === "object" ? rawDays : {}) };
-      DAYS.forEach(d => {
-        if (!days[d.key] || !Array.isArray(days[d.key].entries)) {
-          days[d.key] = { entries: [] };
-        }
-      });
-      return days;
+    function defaultState() {
+      return {
+        projectTitle: "¿Cuál es el crimen más inocente?",
+        selectedPhase: 1,
+        completedWeeks: 0,
+        lastSync: null,
+        soundEnabled: true,
+        elapsedTodaySeconds: 0,
+        blockRemainingSeconds: BLOCK_SECONDS,
+        logs: [], // { id, date, phaseId, time, note, minutes: 30 }
+        weekOffsetHours: {} // opcional para historial semanal previo
+      };
     }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : {};
-        return {
-          activeTab: parsed.activeTab === "progress" ? "progress" : "work",
-          projectTitle: typeof parsed.projectTitle === "string" ? parsed.projectTitle : "¿Cuál es el crimen más inocente?",
-          activePhaseIdx: Number.isInteger(parsed.activePhaseIdx) ? parsed.activePhaseIdx : 3,
-          selectedDayKey: parsed.selectedDayKey || getTodayKey(),
-          completedWeeks: Number(parsed.completedWeeks) || 0,
-          muted: Boolean(parsed.muted),
-          status: ["idle", "running", "paused", "break", "break_paused"].includes(parsed.status) ? parsed.status : "idle",
-          timerEndMs: typeof parsed.timerEndMs === "number" ? parsed.timerEndMs : null,
-          remainingWhenPausedSec: typeof parsed.remainingWhenPausedSec === "number" ? parsed.remainingWhenPausedSec : BLOCK_SEC,
-          currentNote: typeof parsed.currentNote === "string" ? parsed.currentNote : "",
-          updatedAt: typeof parsed.updatedAt === "number" ? parsed.updatedAt : 0,
-          days: normalizeDays(parsed.days)
-        };
-      } catch (_) {
-        return {
-          activeTab: "work",
-          projectTitle: "¿Cuál es el crimen más inocente?",
-          activePhaseIdx: 3,
-          selectedDayKey: getTodayKey(),
-          completedWeeks: 0,
-          muted: false,
-          status: "idle",
-          timerEndMs: null,
-          remainingWhenPausedSec: BLOCK_SEC,
-          currentNote: "",
-          updatedAt: 0,
-          days: createEmptyDays()
-        };
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed, logs: Array.isArray(parsed.logs) ? parsed.logs : [] };
+      } catch {
+        return defaultState();
       }
     }
 
-    const state = loadState();
-    let syncStatus = {
-      mode: "connecting",
-      label: "Conectando…",
-      message: "Conectando con Cloud Firestore (slaxtracker)…",
-      code: "",
-      lastSyncAt: null,
-      showRules: false
-    };
-    let cloudSyncDebounce = null;
-    let hasInitialRemoteSync = false;
-    let connectTimeoutId = null;
+    let state = loadState();
+    let timerRunning = false;
+    let tickInterval = null;
+    let db = null;
+    let studioRef = null;
 
-    function updateSyncUI(mode, message, opts = {}) {
-      const label = opts.label || (mode === "synced" ? "En la nube" : mode === "error" ? "Sin sync" : "Conectando…");
-      syncStatus = {
-        mode,
-        label,
-        message,
-        code: opts.code !== undefined ? opts.code : syncStatus.code,
-        lastSyncAt: mode === "synced" ? Date.now() : syncStatus.lastSyncAt,
-        showRules: Boolean(opts.showRules)
-      };
-
-      const dot = document.getElementById("sync-status-dot");
-      const lbl = document.getElementById("sync-status-label");
-      const btn = document.getElementById("sync-status-btn");
-
-      if (dot) {
-        const dotClass = mode === "synced"
-          ? "bg-[#30D158]"
-          : mode === "error"
-            ? "bg-amber-400"
-            : "bg-[#6E7BFF] animate-pulse";
-        dot.className = `w-2 h-2 rounded-full ${dotClass} shrink-0`;
-      }
-      if (lbl) lbl.textContent = label;
-      if (btn) {
-        btn.className = mode === "synced"
-          ? "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#30D158]/15 border border-[#30D158]/40 text-[#30D158] hover:brightness-110 active:scale-95 transition shrink-0 cursor-pointer"
-          : mode === "error"
-            ? "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/15 border border-amber-400/40 text-amber-300 hover:brightness-110 active:scale-95 transition shrink-0 cursor-pointer"
-            : "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold glass-sub border border-white/10 text-[#C7CAFF] hover:bg-white/10 active:scale-95 transition shrink-0 cursor-pointer";
-        btn.title = message;
-      }
-
-      refreshSyncModalContent();
-    }
-
-    function refreshSyncModalContent() {
-      const badge = document.getElementById("sync-modal-badge");
-      const timeEl = document.getElementById("sync-modal-time");
-      const localEl = document.getElementById("sync-modal-local");
-      const msgEl = document.getElementById("sync-modal-message");
-      const codeEl = document.getElementById("sync-modal-code");
-      const rulesBox = document.getElementById("sync-rules-box");
-      if (!badge || !msgEl) return;
-
-      badge.textContent = syncStatus.label;
-      badge.className = syncStatus.mode === "synced"
-        ? "font-extrabold text-[#30D158]"
-        : syncStatus.mode === "error"
-          ? "font-extrabold text-amber-300"
-          : "font-extrabold text-[#6E7BFF]";
-
-      if (timeEl) {
-        timeEl.textContent = syncStatus.lastSyncAt
-          ? new Date(syncStatus.lastSyncAt).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
-          : "Sin sincronizar aún";
-      }
-      if (localEl) {
-        const count = countTotalEntries(state.days);
-        localEl.textContent = `${count} ${count === 1 ? "bloque" : "bloques"}`;
-      }
-      msgEl.textContent = syncStatus.message;
-      if (codeEl) {
-        if (syncStatus.code) {
-          codeEl.textContent = syncStatus.code;
-          codeEl.classList.remove("hidden");
-        } else {
-          codeEl.textContent = "";
-          codeEl.classList.add("hidden");
-        }
-      }
-      if (rulesBox) {
-        rulesBox.classList.toggle("hidden", !syncStatus.showRules);
-      }
-    }
-
-    function formatFirestoreError(err) {
-      const code = (err && (err.code || err.status)) ? String(err.code || err.status) : "";
-      const rawMsg = (err && err.message) ? String(err.message) : String(err || "");
-      const lower = `${code} ${rawMsg}`.toLowerCase();
-
-      if (lower.includes("does not exist") && lower.includes("database")) {
-        return {
-          message: "La base de datos Cloud Firestore '(default)' aún no existe en el proyecto slaxtracker. Créala en Firebase Console → Firestore Database.",
-          code: `${code || "NOT_FOUND"}: ${rawMsg}`,
-          showRules: false
-        };
-      }
-      if (lower.includes("permission-denied") || lower.includes("permission_denied") || lower.includes("missing or insufficient permissions")) {
-        return {
-          message: "Las reglas de seguridad de Cloud Firestore están bloqueando lectura o escritura (modo producción o modo de prueba vencido). Actualízalas en Firestore → Rules y pulsa Publicar.",
-          code: `${code || "PERMISSION_DENIED"}: ${rawMsg}`,
-          showRules: true
-        };
-      }
-      if (lower.includes("api_key_invalid") || lower.includes("api key not valid")) {
-        return {
-          message: "La apiKey de Firebase no es válida o está restringida para este dominio.",
-          code: `${code}: ${rawMsg}`,
-          showRules: false
-        };
-      }
-      if (lower.includes("unavailable") || lower.includes("offline") || lower.includes("failed to fetch") || lower.includes("abort")) {
-        return {
-          message: "No se pudo contactar a Cloud Firestore. Revisa tu conexión, VPN, antivirus o bloqueador de anuncios (Brave Shields / uBlock).",
-          code: `${code || "NETWORK"}: ${rawMsg}`,
-          showRules: false
-        };
-      }
-      return {
-        message: "No se pudo completar la sincronización con Firebase. Tus datos siguen seguros en localStorage.",
-        code: `${code || "ERROR"}: ${rawMsg}`,
-        showRules: false
-      };
-    }
-
-    // Diagnóstico rápido vía API REST (no se queda colgado como WebChannel)
-    async function diagnoseFirestore(silent = false) {
-      const restUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(firebaseConfig.projectId)}/databases/(default)/documents/${FIRESTORE_COLLECTION}/${FIRESTORE_DOC}?key=${encodeURIComponent(firebaseConfig.apiKey)}`;
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 7000);
+    function initFirebaseSafe() {
       try {
-        const res = await fetch(restUrl, { method: "GET", signal: controller.signal, cache: "no-store" });
-        clearTimeout(timer);
-        if (res.ok) {
-          updateSyncUI(
-            syncStatus.mode === "synced" ? "synced" : "connecting",
-            "El servidor Cloud Firestore responde correctamente (HTTP 200). Sincronizando datos en vivo…",
-            { label: syncStatus.mode === "synced" ? "En la nube" : "Conectando…", code: "REST HTTP 200 OK", showRules: false }
-          );
-          if (!silent) {
-            await pullFromServer();
-          }
-          return { ok: true, status: 200 };
-        }
-        let body = {};
-        try { body = await res.json(); } catch (_) {}
-        const errObj = body.error || {};
-        const errStatus = errObj.status || `HTTP_${res.status}`;
-        const errMsg = errObj.message || res.statusText || "";
-        const combined = `${errStatus} ${errMsg}`.toLowerCase();
-
-        // Si la DB SÍ existe y tiene permisos, pero el documento studio_state aún no se ha creado
-        if (res.status === 404 && !combined.includes("does not exist")) {
-          updateSyncUI(
-            "connecting",
-            "Cloud Firestore está activo y accesible, pero el documento studio_state aún no existe. Pulsa «Subir datos» o guarda un bloque.",
-            { label: "Sin doc aún", code: "REST 404: documento vacío (DB lista)", showRules: false }
-          );
-          if (!silent) await pushToCloud(false);
-          return { ok: true, status: 404, missingDoc: true };
-        }
-
-        const formatted = formatFirestoreError({ code: errStatus, message: errMsg });
-        updateSyncUI("error", formatted.message, { label: "Sin sync", code: `HTTP ${res.status} · ${formatted.code}`, showRules: formatted.showRules });
-        return { ok: false, status: res.status, error: formatted };
-      } catch (err) {
-        clearTimeout(timer);
-        const formatted = formatFirestoreError(err);
-        updateSyncUI("error", formatted.message, { label: "Sin sync", code: formatted.code, showRules: formatted.showRules });
-        return { ok: false, error: formatted };
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        studioRef = doc(db, "slaxtracker", "studio_state");
+      } catch (e) {
+        console.error("Error inicializando Firebase:", e);
       }
     }
+    initFirebaseSafe();
 
-    function saveLocalOnly() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function buildCloudPayload() {
-      return {
-        projectTitle: state.projectTitle,
-        activePhaseIdx: state.activePhaseIdx,
-        completedWeeks: state.completedWeeks,
-        muted: state.muted,
-        status: state.status,
-        timerEndMs: state.timerEndMs,
-        remainingWhenPausedSec: state.remainingWhenPausedSec,
-        currentNote: state.currentNote,
-        days: state.days,
-        updatedAt: state.updatedAt || Date.now(),
-        sourceClientId: CLIENT_ID
-      };
+    function formatClock(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = String(Math.floor(s / 60)).padStart(2, "0");
+      const r = String(s % 60).padStart(2, "0");
+      return `${m}:${r}`;
     }
 
-    async function pushToCloud(notifyOnError = false) {
-      if (!stateDocRef) {
-        updateSyncUI("error", "Firestore no se inicializó en este navegador.", { label: "Sin sync", code: "NO_FIRESTORE" });
-        return false;
-      }
-      let timeoutId = null;
-      try {
-        const writePromise = setDoc(stateDocRef, buildCloudPayload(), { merge: true });
-        const timeoutPromise = new Promise((_, reject) => {
-          timeoutId = setTimeout(() => reject({ code: "unavailable", message: "Tiempo de espera agotado al subir a Firestore." }), 8000);
-        });
-        await Promise.race([writePromise, timeoutPromise]);
-        clearTimeout(timeoutId);
-        if (connectTimeoutId) { clearTimeout(connectTimeoutId); connectTimeoutId = null; }
-        updateSyncUI("synced", "Sincronizado en tiempo real con Firebase (slaxtracker).", { label: "En la nube", code: "", showRules: false });
-        return true;
-      } catch (err) {
-        if (timeoutId) clearTimeout(timeoutId);
-        console.warn("Error al guardar en Cloud Firestore (los datos siguen en localStorage):", err);
-        const formatted = formatFirestoreError(err);
-        updateSyncUI("error", formatted.message, { label: "Sin sync", code: formatted.code, showRules: formatted.showRules });
-        if (notifyOnError) {
-          showToast("Guardado solo local · Pulsa «Sin sync» para ver el fallo");
-        }
-        return false;
-      }
-    }
-
-    async function pullFromServer() {
-      if (!stateDocRef) return false;
-      let timeoutId = null;
-      try {
-        const readPromise = getDocFromServer(stateDocRef);
-        const timeoutPromise = new Promise((_, reject) => {
-          timeoutId = setTimeout(() => reject({ code: "unavailable", message: "Tiempo de espera agotado al leer de Firestore." }), 8000);
-        });
-        const snap = await Promise.race([readPromise, timeoutPromise]);
-        clearTimeout(timeoutId);
-        if (!snap.exists()) {
-          showToast("Aún no hay datos guardados en la nube");
-          return false;
-        }
-        applyRemoteState(snap.data());
-        updateSyncUI("synced", "Datos descargados y sincronizados con Firebase (slaxtracker).", { label: "En la nube", code: "", showRules: false });
-        showToast("Datos sincronizados desde la nube");
-        return true;
-      } catch (err) {
-        if (timeoutId) clearTimeout(timeoutId);
-        const formatted = formatFirestoreError(err);
-        updateSyncUI("error", formatted.message, { label: "Sin sync", code: formatted.code, showRules: formatted.showRules });
-        return false;
-      }
-    }
-
-    function save(syncCloud = true, immediate = true, notifyOnError = false) {
-      if (syncCloud) {
-        state.updatedAt = Date.now();
-      }
-      saveLocalOnly();
-      if (!syncCloud) return;
-
-      if (cloudSyncDebounce) {
-        clearTimeout(cloudSyncDebounce);
-        cloudSyncDebounce = null;
-      }
-      if (immediate) {
-        pushToCloud(notifyOnError);
-      } else {
-        cloudSyncDebounce = setTimeout(() => {
-          pushToCloud(notifyOnError);
-          cloudSyncDebounce = null;
-        }, 550);
-      }
-    }
-
-    function trackEvent(eventName, params = {}) {
-      if (!analytics || !analyticsLogEvent) return;
-      try {
-        analyticsLogEvent(analytics, eventName, params);
-      } catch (_) {}
-    }
-
-    function applyRemoteState(remote) {
-      if (!remote || typeof remote !== "object") return;
-      if (typeof remote.projectTitle === "string") state.projectTitle = remote.projectTitle;
-      if (Number.isInteger(remote.activePhaseIdx) && remote.activePhaseIdx >= 0 && remote.activePhaseIdx < PHASES.length) {
-        state.activePhaseIdx = remote.activePhaseIdx;
-      }
-      if (typeof remote.completedWeeks === "number") state.completedWeeks = remote.completedWeeks;
-      if (typeof remote.muted === "boolean") state.muted = remote.muted;
-      if (["idle", "running", "paused", "break", "break_paused"].includes(remote.status)) {
-        state.status = remote.status;
-      }
-      if (remote.timerEndMs === null || typeof remote.timerEndMs === "number") {
-        state.timerEndMs = remote.timerEndMs;
-      }
-      if (typeof remote.remainingWhenPausedSec === "number") {
-        state.remainingWhenPausedSec = remote.remainingWhenPausedSec;
-      }
-      if (typeof remote.currentNote === "string") state.currentNote = remote.currentNote;
-      if (remote.days && typeof remote.days === "object") state.days = normalizeDays(remote.days);
-      if (typeof remote.updatedAt === "number") state.updatedAt = remote.updatedAt;
-
-      saveLocalOnly();
-      renderAll();
-
-      const titleInput = document.getElementById("project-title-input");
-      if (titleInput && document.activeElement !== titleInput) {
-        titleInput.value = state.projectTitle;
-      }
-      const noteInput = document.getElementById("block-note-input");
-      if (noteInput && document.activeElement !== noteInput) {
-        noteInput.value = state.currentNote;
-      }
-    }
-
-    // Build SVG radial ticks (main dial & break dial)
-    function buildTicks(svgEl, count, cx, cy, r1, r2) {
-      const els = [];
-      for (let i = 0; i < count; i++) {
-        const rad = ((i / count) * 360 * Math.PI) / 180;
-        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-        line.setAttribute("x1", (cx + r1 * Math.cos(rad)).toFixed(2));
-        line.setAttribute("y1", (cy + r1 * Math.sin(rad)).toFixed(2));
-        line.setAttribute("x2", (cx + r2 * Math.cos(rad)).toFixed(2));
-        line.setAttribute("y2", (cy + r2 * Math.sin(rad)).toFixed(2));
-        line.setAttribute("stroke-width", i % 5 === 0 ? "3.4" : "2.3");
-        line.setAttribute("stroke-linecap", "round");
-        svgEl.appendChild(line);
-        els.push(line);
-      }
-      return els;
-    }
-
-    const mainTicks = buildTicks(document.getElementById("tick-svg"), 60, 130, 130, 102, 120);
-    const breakTicks = buildTicks(document.getElementById("break-tick-svg"), 30, 90, 90, 68, 82);
-
-    // =========================================================================
-    // AUDIO DE ALTA PERCEPTIBILIDAD (Web Audio singleton + compresor + armónicos)
-    // =========================================================================
-    let audioCtx = null;
-    let audioCompressor = null;
-    let audioMasterGain = null;
-
-    function ensureAudioEngine() {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return null;
-      if (!audioCtx) {
-        audioCtx = new AudioCtx();
-        audioCompressor = audioCtx.createDynamicsCompressor();
-        audioCompressor.threshold.setValueAtTime(-14, audioCtx.currentTime);
-        audioCompressor.knee.setValueAtTime(6, audioCtx.currentTime);
-        audioCompressor.ratio.setValueAtTime(6, audioCtx.currentTime);
-        audioCompressor.attack.setValueAtTime(0.003, audioCtx.currentTime);
-        audioCompressor.release.setValueAtTime(0.15, audioCtx.currentTime);
-
-        audioMasterGain = audioCtx.createGain();
-        audioMasterGain.gain.setValueAtTime(0.95, audioCtx.currentTime);
-
-        audioCompressor.connect(audioMasterGain);
-        audioMasterGain.connect(audioCtx.destination);
-      }
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume().catch(() => {});
-      }
-      return audioCtx;
-    }
-
-    // Desbloquea el motor de audio tras la primera interacción (necesario para alarmas en segundo plano)
-    ["pointerdown", "keydown", "touchstart"].forEach((evt) => {
-      window.addEventListener(evt, () => {
-        try { ensureAudioEngine(); } catch (_) {}
-      }, { passive: true, once: false });
-    });
-
-    function playTonePair(ctx, freq, startAt, duration, peakGain) {
-      // Fundamental (triangle: mucho más audible y presente que sine puro)
-      const oscMain = ctx.createOscillator();
-      const gainMain = ctx.createGain();
-      oscMain.type = "triangle";
-      oscMain.frequency.setValueAtTime(freq, startAt);
-      gainMain.gain.setValueAtTime(0.0001, startAt);
-      gainMain.gain.exponentialRampToValueAtTime(peakGain, startAt + 0.015);
-      gainMain.gain.exponentialRampToValueAtTime(peakGain * 0.6, startAt + duration * 0.4);
-      gainMain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
-      oscMain.connect(gainMain);
-      gainMain.connect(audioCompressor);
-      oscMain.start(startAt);
-      oscMain.stop(startAt + duration + 0.03);
-
-      // Armónico a la octava (brillo tipo campana de estudio)
-      const oscHarm = ctx.createOscillator();
-      const gainHarm = ctx.createGain();
-      oscHarm.type = "sine";
-      oscHarm.frequency.setValueAtTime(freq * 2, startAt);
-      gainHarm.gain.setValueAtTime(0.0001, startAt);
-      gainHarm.gain.exponentialRampToValueAtTime(peakGain * 0.42, startAt + 0.01);
-      gainHarm.gain.exponentialRampToValueAtTime(0.0001, startAt + duration * 0.72);
-      oscHarm.connect(gainHarm);
-      gainHarm.connect(audioCompressor);
-      oscHarm.start(startAt);
-      oscHarm.stop(startAt + duration * 0.75 + 0.03);
-    }
-
-    function playChime(isBreakEnd = false, forcePlay = false) {
-      if (state.muted && !forcePlay) return;
-      try {
-        const ctx = ensureAudioEngine();
-        if (!ctx) return;
-        const now = ctx.currentTime + 0.02;
-
-        if (isBreakEnd) {
-          // Doble llamada clara y aguda para volver a trabajar
-          const pattern = [587.33, 880.0, 1174.66];
-          [0, 0.72].forEach((offset) => {
-            pattern.forEach((f, idx) => {
-              playTonePair(ctx, f, now + offset + idx * 0.13, 0.42, 0.68);
-            });
-          });
-        } else {
-          // Doble acorde ascendente fuerte para fin de bloque de 30 min
-          const pattern = [659.25, 783.99, 1046.5, 1318.5];
-          [0, 0.85].forEach((offset) => {
-            pattern.forEach((f, idx) => {
-              playTonePair(ctx, f, now + offset + idx * 0.12, 0.52, 0.72);
-            });
-          });
-        }
-      } catch (_) {}
-    }
-
-    // Toast helper
-    let toastTimer = null;
-    function showToast(msg) {
-      const box = document.getElementById("toast-container");
-      const txt = document.getElementById("toast-msg");
-      if (!box || !txt) return;
-      txt.textContent = msg;
-      box.classList.remove("opacity-0", "-translate-y-2");
-      box.classList.add("opacity-100", "translate-y-0");
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        box.classList.add("opacity-0", "-translate-y-2");
-        box.classList.remove("opacity-100", "translate-y-0");
-      }, 3100);
-    }
-
-    const fmtMMSS = (s) => {
-      const v = Math.max(0, Math.ceil(s));
-      return `${String(Math.floor(v / 60)).padStart(2, "0")}:${String(v % 60).padStart(2, "0")}`;
-    };
-
-    const fmtHMS = (s) => {
-      const v = Math.max(0, Math.floor(s));
-      const h = String(Math.floor(v / 3600)).padStart(2, "0");
-      const m = String(Math.floor((v % 3600) / 60)).padStart(2, "0");
-      const r = String(v % 60).padStart(2, "0");
+    function formatHMS(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const h = String(Math.floor(s / 3600)).padStart(2, "0");
+      const m = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+      const r = String(s % 60).padStart(2, "0");
       return `${h}:${m}:${r}`;
-    };
-
-    function getRemainingSec() {
-      if (state.status === "running" || state.status === "break") {
-        return Math.max(0, ((state.timerEndMs || Date.now()) - Date.now()) / 1000);
-      }
-      return Math.max(0, state.remainingWhenPausedSec);
     }
 
-    function saveEntry(dayKey, phaseIdx, noteText, timestampMs = Date.now()) {
-      const phase = PHASES[phaseIdx] || PHASES[0];
-      const stamp = new Date(timestampMs).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
-      const entry = {
-        id: `${timestampMs}_${Math.random().toString(36).slice(2, 7)}`,
-        phaseIdx: phase.id,
-        phaseTitle: `${phase.num}. ${phase.title}`,
-        note: (noteText || "").trim(),
-        minutes: 30,
-        time: stamp,
-        createdAt: timestampMs
-      };
-      state.days[dayKey].entries.unshift(entry);
-      return entry;
+    function formatDatePill() {
+      const d = new Date();
+      const fmt = new Intl.DateTimeFormat("es-ES", {
+        weekday: "short",
+        day: "numeric",
+        month: "short"
+      }).format(d);
+      return `• ${fmt.charAt(0).toUpperCase()}${fmt.slice(1).replace(",", "")}`;
     }
 
-    function computeStats() {
-      const todayKey = getTodayKey();
-      const todayEntries = state.days[todayKey].entries;
-      const todaySavedSec = todayEntries.reduce((acc, e) => acc + (e.minutes || 30) * 60, 0);
-      let activeBlockElapsed = 0;
-      if (state.status === "running" || state.status === "paused") {
-        activeBlockElapsed = Math.max(0, BLOCK_SEC - getRemainingSec());
+    function buildDialTicks() {
+      const group = document.getElementById("dialTicks");
+      group.innerHTML = "";
+      const total = 60;
+      const cx = 140, cy = 140, r1 = 112, r2 = 128;
+      for (let i = 0; i < total; i++) {
+        const angle = ((i / total) * 360 - 90) * (Math.PI / 180);
+        const x1 = cx + Math.cos(angle) * r1;
+        const y1 = cy + Math.sin(angle) * r1;
+        const x2 = cx + Math.cos(angle) * r2;
+        const y2 = cy + Math.sin(angle) * r2;
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", x1.toFixed(2));
+        line.setAttribute("y1", y1.toFixed(2));
+        line.setAttribute("x2", x2.toFixed(2));
+        line.setAttribute("y2", y2.toFixed(2));
+        line.setAttribute("stroke-width", "3.2");
+        line.setAttribute("stroke-linecap", "round");
+        line.setAttribute("stroke", "#25293a");
+        line.dataset.idx = i;
+        group.appendChild(line);
       }
-      const todayLiveSec = todaySavedSec + activeBlockElapsed;
+    }
 
-      let totalBlocksWeek = 0;
-      let daysMeetingGoal = 0;
-      let carryoverHours = 0;
-      const phaseHours = Array(PHASES.length).fill(0);
+    function updateDialProgress() {
+      const progress = 1 - state.blockRemainingSeconds / BLOCK_SECONDS;
+      const activeCount = Math.round(progress * 60);
+      const lines = document.querySelectorAll("#dialTicks line");
+      lines.forEach((line, i) => {
+        line.setAttribute("stroke", i < activeCount ? "#7b80f7" : "#25293a");
+      });
+    }
 
-      const todayJs = new Date().getDay();
-      const todayIdx = DAYS.findIndex(d => d.jsDay === todayJs);
+    function getTodayLogs() {
+      const tk = todayKey();
+      return state.logs.filter(l => l.date === tk);
+    }
 
-      DAYS.forEach((d, idx) => {
-        const entries = state.days[d.key].entries;
-        const hrs = entries.reduce((acc, e) => acc + (e.minutes || 30) / 60, 0);
-        totalBlocksWeek += entries.length;
-        if (hrs >= 6 && d.key !== "sun") daysMeetingGoal++;
-        if (d.key !== "sun" && idx <= (todayIdx === 6 ? 5 : todayIdx)) {
-          carryoverHours += Math.max(0, 6 - hrs);
-        }
-        entries.forEach(e => {
-          if (typeof phaseHours[e.phaseIdx] === "number") phaseHours[e.phaseIdx] += (e.minutes || 30) / 60;
+    function getWeekLogs() {
+      const now = new Date();
+      const monIdx = getMondayIndex(now);
+      const monday = new Date(now);
+      monday.setHours(0, 0, 0, 0);
+      monday.setDate(now.getDate() - monIdx);
+      return state.logs.filter(l => {
+        const d = new Date(`${l.date}T00:00:00`);
+        return d >= monday;
+      });
+    }
+
+    function playAlarm() {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = ctx.currentTime;
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.001, now + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.16, now + i * 0.14 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.14);
+          osc.stop(now + i * 0.14 + 0.38);
         });
+      } catch {
+        // Sin audio disponible
+      }
+    }
+
+    function addBlock(noteOverride) {
+      const noteInput = document.getElementById("blockNote");
+      const note = (noteOverride ?? noteInput.value).trim();
+      const time = new Intl.DateTimeFormat("es-ES", {
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true
+      }).format(new Date());
+
+      state.logs.unshift({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        date: todayKey(),
+        phaseId: state.selectedPhase,
+        time,
+        note,
+        minutes: 30
       });
-
-      return {
-        todayKey,
-        todayEntries,
-        todaySavedSec,
-        todayLiveSec,
-        totalBlocksWeek,
-        weeklyHours: totalBlocksWeek * 0.5,
-        daysMeetingGoal,
-        carryoverHours,
-        phaseHours
-      };
+      if (!noteOverride) noteInput.value = "";
+      saveLocal();
+      render();
+      playAlarm();
     }
 
-    function checkTimerTransitions() {
-      const now = Date.now();
-      if (state.status === "running" && state.timerEndMs && now >= state.timerEndMs) {
-        const finishedAt = state.timerEndMs;
-        saveEntry(getTodayKey(), state.activePhaseIdx, state.currentNote, finishedAt);
-        trackEvent("slax_block_completed", { phase_num: state.activePhaseIdx + 1, source: "timer" });
-        state.currentNote = "";
-        const noteInput = document.getElementById("block-note-input");
-        if (noteInput) noteInput.value = "";
-        state.status = "break";
-        state.timerEndMs = now + BREAK_SEC * 1000;
-        state.remainingWhenPausedSec = BREAK_SEC;
-        save(true, true, true);
-        playChime(false);
-        showToast("Bloque de 30 min guardado · Inicia pausa activa");
-        renderAll();
-      } else if (state.status === "break" && state.timerEndMs && now >= state.timerEndMs) {
-        state.status = "idle";
-        state.timerEndMs = null;
-        state.remainingWhenPausedSec = BLOCK_SEC;
-        save(true, true, false);
-        playChime(true);
-        showToast("Pausa activa terminada · Listo para el siguiente bloque");
-        renderAll();
-      }
-    }
+    function render() {
+      const todayLogs = getTodayLogs();
+      const weekLogs = getWeekLogs();
+      const todayBlocks = todayLogs.length;
+      const todayHours = todayBlocks * 0.5;
+      const weekHours = weekLogs.length * 0.5;
+      const activePhase = PHASES.find(p => p.id === state.selectedPhase) || PHASES[0];
 
-    // Fullscreen detection (botón Fullscreen API, pseudo-fullscreen o tecla F11)
-    function syncFullscreenState() {
-      const apiActive = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-      const pseudoActive = document.body.classList.contains("pseudo-fullscreen");
-      const mediaActive = Boolean(window.matchMedia && window.matchMedia("(display-mode: fullscreen)").matches);
-      const f11Likely = window.innerWidth >= 768 && window.screen?.height > 0 &&
-        Math.abs(window.innerHeight - window.screen.height) <= 4 &&
-        Math.abs(window.innerWidth - window.screen.width) <= 4;
-      const isFS = apiActive || pseudoActive || mediaActive || f11Likely;
+      document.getElementById("datePill").textContent = formatDatePill();
+      document.getElementById("soundToggle").textContent = state.soundEnabled ? "🔊" : "🔇";
+      document.getElementById("projectTitle").textContent = state.projectTitle;
 
-      document.body.classList.toggle("is-fullscreen", isFS);
-      const lbl = document.getElementById("fs-label");
-      if (lbl) lbl.textContent = isFS ? "Salir" : "Pantalla completa";
-    }
+      // Timer
+      const currentBlockNum = Math.min(todayBlocks + 1, DAILY_GOAL_BLOCKS);
+      document.getElementById("blockLabel").textContent = `BLOQUE ${currentBlockNum} / ${DAILY_GOAL_BLOCKS} · 30 MIN`;
+      const runStatus = document.getElementById("runStatus");
+      runStatus.textContent = timerRunning ? "• En curso" : "• En pausa";
+      runStatus.classList.toggle("running", timerRunning);
+      document.getElementById("timerDisplay").textContent = formatClock(state.blockRemainingSeconds);
+      document.getElementById("timerPhase").textContent = `${activePhase.id}. ${activePhase.name}`;
+      document.getElementById("timerTotal").textContent = `${formatHMS(state.elapsedTodaySeconds)} / 06:00:00`;
+      document.getElementById("playIcon").classList.toggle("hidden", timerRunning);
+      document.getElementById("pauseIcon").classList.toggle("hidden", !timerRunning);
+      updateDialProgress();
 
-    // Sliding pill helper
-    const pillMemory = {};
-    function syncPillThumb(trackId, thumbId, activeBtn, isCenteredY = false) {
-      const track = document.getElementById(trackId);
-      const thumb = document.getElementById(thumbId);
-      if (!track || !thumb || !activeBtn) return;
-      const targetX = activeBtn.offsetLeft;
-      const targetW = activeBtn.offsetWidth;
-      if (!targetW) return;
-      const yPrefix = isCenteredY ? "translateY(-50%) " : "";
-      if (!pillMemory[thumbId]) {
-        thumb.style.transition = "none";
-        thumb.style.width = `${targetW}px`;
-        thumb.style.transform = `${yPrefix}translateX(${targetX}px)`;
-        void thumb.offsetWidth;
-        thumb.style.transition = "";
-      } else {
-        thumb.style.width = `${targetW}px`;
-        thumb.style.transform = `${yPrefix}translateX(${targetX}px)`;
-      }
-      pillMemory[thumbId] = { x: targetX, w: targetW };
-    }
+      // Goal bar
+      document.getElementById("goalSummary").textContent =
+        `${todayHours.toFixed(1)} / 6.0 h · ${todayBlocks}/${DAILY_GOAL_BLOCKS} bloques`;
+      document.getElementById("goalBar").style.width =
+        `${Math.min(100, (todayBlocks / DAILY_GOAL_BLOCKS) * 100)}%`;
+      document.getElementById("weekHoursText").textContent = `${weekHours.toFixed(1)} h`;
+      document.getElementById("weekBlocksPill").textContent = `${weekLogs.length} bloques semana`;
+      document.getElementById("todayBadge").textContent = `${todayBlocks} bloques · ${todayHours.toFixed(1)} h`;
+      document.getElementById("modalLocalCount").textContent = `${state.logs.length} bloques`;
 
-    function renderDialAndStatus() {
-      const stats = computeStats();
-      const rem = getRemainingSec();
-      const isBreak = state.status === "break" || state.status === "break_paused";
-      const total = isBreak ? BREAK_SEC : BLOCK_SEC;
-      const activeCount = Math.ceil((rem / total) * 60);
-
-      mainTicks.forEach((el, i) => {
-        if (i < activeCount) {
-          el.setAttribute("stroke", isBreak ? "#30D158" : "#6E7BFF");
-        } else {
-          el.setAttribute("stroke", "rgba(255,255,255,0.12)");
-        }
-      });
-
-      const formatted = fmtMMSS(rem);
-      document.getElementById("dial-countdown").textContent = formatted;
-      document.getElementById("dial-phase").textContent = `${PHASES[state.activePhaseIdx].num}. ${PHASES[state.activePhaseIdx].title}`;
-      document.getElementById("dial-daily-total").textContent = `${fmtHMS(stats.todayLiveSec)} / 06:00:00`;
-
-      const blockNum = Math.min(12, stats.todayEntries.length + 1);
-      document.getElementById("block-badge").textContent = `BLOQUE ${blockNum} / 12 · 30 MIN`;
-
-      const statusMap = {
-        idle: { text: "Listo", dot: "bg-[#A1A1A6]" },
-        running: { text: "En curso", dot: "bg-[#6E7BFF] animate-pulse" },
-        paused: { text: "En pausa", dot: "bg-amber-400" },
-        break: { text: "Pausa activa", dot: "bg-[#30D158] animate-pulse" },
-        break_paused: { text: "Pausa activa", dot: "bg-[#30D158]" }
-      };
-      const st = statusMap[state.status] || statusMap.idle;
-      document.getElementById("status-text").textContent = st.text;
-      document.getElementById("status-dot").className = `w-1.5 h-1.5 rounded-full ${st.dot}`;
-
-      const isRunning = state.status === "running";
-      document.getElementById("icon-play").classList.toggle("hidden", isRunning);
-      document.getElementById("icon-pause").classList.toggle("hidden", !isRunning);
-
-      const todayHours = stats.todaySavedSec / 3600;
-      document.getElementById("daily-goal-label").textContent = `${todayHours.toFixed(1)} / 6.0 h · ${stats.todayEntries.length}/12 bloques`;
-      document.getElementById("daily-goal-bar").style.width = `${Math.min(100, (todayHours / 6) * 100)}%`;
-      document.getElementById("work-carryover-label").textContent = `${stats.carryoverHours.toFixed(1)} h`;
-
-      if (state.status === "running") document.title = `${formatted} · SlaxTracker`;
-      else if (state.status === "break") document.title = `${formatted} Pausa · SlaxTracker`;
-      else document.title = "SlaxTracker · Estudio de Animación";
-
-      const breakModal = document.getElementById("break-modal");
-      if (isBreak) {
-        breakModal.classList.remove("hidden");
-        breakModal.classList.add("flex");
-        document.getElementById("break-countdown").textContent = formatted;
-        const bActive = Math.ceil((rem / BREAK_SEC) * 30);
-        breakTicks.forEach((el, i) => el.setAttribute("stroke", i < bActive ? "#30D158" : "rgba(255,255,255,0.12)"));
-        const tipIdx = stats.todayEntries.length % BREAK_TIPS.length;
-        document.getElementById("break-tip").textContent = BREAK_TIPS[tipIdx];
-        const sel = document.getElementById("break-next-phase");
-        if (!sel.options.length) {
-          sel.innerHTML = PHASES.map(p => `<option value="${p.id}">${p.num}. ${p.title}</option>`).join("");
-          sel.value = String((state.activePhaseIdx + 1) % PHASES.length);
-        }
-      } else {
-        breakModal.classList.add("hidden");
-        breakModal.classList.remove("flex");
-      }
-    }
-
-    function renderWorkView() {
-      const stats = computeStats();
-      const titleInput = document.getElementById("project-title-input");
-      if (titleInput && document.activeElement !== titleInput) {
-        titleInput.value = state.projectTitle;
-      }
-      document.getElementById("pipeline-blocks-badge").textContent = `${stats.totalBlocksWeek} bloques semana`;
-
-      const stepTrack = document.getElementById("step-pills-track");
-      stepTrack.querySelectorAll("button").forEach(b => b.remove());
+      // Step dots
+      const dots = document.getElementById("stepDots");
+      dots.innerHTML = "";
       PHASES.forEach(p => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.dataset.stepIdx = String(p.id);
-        btn.className = `relative z-10 h-7 w-7 rounded-full text-xs font-bold transition-colors flex items-center justify-center ${p.id === state.activePhaseIdx ? "text-white" : "glass-sub text-[#A1A1A6] hover:text-white"}`;
-        btn.textContent = String(p.num);
-        btn.onclick = () => { state.activePhaseIdx = p.id; save(true, true); renderAll(); };
-        stepTrack.appendChild(btn);
+        btn.className = `step-dot ${p.id === state.selectedPhase ? "active" : ""}`;
+        btn.textContent = p.id;
+        btn.addEventListener("click", () => {
+          state.selectedPhase = p.id;
+          saveLocal();
+          render();
+        });
+        dots.appendChild(btn);
       });
-      requestAnimationFrame(() => syncPillThumb("step-pills-track", "step-pill-thumb", stepTrack.querySelector(`[data-step-idx="${state.activePhaseIdx}"]`), true));
 
-      const grid = document.getElementById("phases-grid");
-      grid.innerHTML = PHASES.map(p => {
-        const isActive = p.id === state.activePhaseIdx;
-        const hrs = stats.phaseHours[p.id];
-        return `
-          <button type="button" onclick="window.selectPhase(${p.id})"
-            class="text-left rounded-2xl p-3.5 transition-all active:scale-[0.98] ${isActive ? "accent-soft-bg border accent-border" : "glass-sub border border-white/10 hover:border-white/20"}">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] font-extrabold uppercase tracking-wider ${isActive ? "accent-text" : "text-[#A1A1A6]"}">Fase ${p.num}</span>
-              <span class="text-[10px] font-bold tabular-nums px-2 py-0.5 rounded-full bg-black/35 text-white/85">${hrs.toFixed(1)} h</span>
-            </div>
-            <div class="text-xs font-extrabold text-white mt-1 leading-snug">${p.title}</div>
-            <div class="text-[10px] text-[#A1A1A6] mt-0.5">${p.hint}</div>
-          </button>
+      // Phases grid
+      const grid = document.getElementById("phasesGrid");
+      grid.innerHTML = "";
+      PHASES.forEach(p => {
+        const hrs = state.logs.filter(l => l.phaseId === p.id).length * 0.5;
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = `phase-card ${p.id === state.selectedPhase ? "active" : ""}`;
+        card.innerHTML = `
+          <div class="phase-head">
+            <span>FASE ${p.id}</span>
+            <span>${hrs.toFixed(1)} h</span>
+          </div>
+          <div class="phase-name">${p.name}</div>
+          <div class="phase-desc">${p.desc}</div>
         `;
-      }).join("");
+        card.addEventListener("click", () => {
+          state.selectedPhase = p.id;
+          saveLocal();
+          render();
+        });
+        grid.appendChild(card);
+      });
 
-      const badge = document.getElementById("today-logs-badge");
-      badge.textContent = `${stats.todayEntries.length} bloques · ${(stats.todaySavedSec / 3600).toFixed(1)} h`;
-      renderLogRows(document.getElementById("today-logs-list"), stats.todayKey, stats.todayEntries);
+      // Logs list
+      const logsList = document.getElementById("logsList");
+      if (todayLogs.length === 0) {
+        logsList.innerHTML = `<div class="empty-msg">Aún no hay bloques registrados hoy. Pulsa ▶ o +30m para empezar.</div>`;
+      } else {
+        logsList.innerHTML = "";
+        todayLogs.forEach(log => {
+          const p = PHASES.find(x => x.id === log.phaseId) || PHASES[0];
+          const row = document.createElement("div");
+          row.className = "log-item";
+          row.innerHTML = `
+            <div class="log-left">
+              <span class="log-badge">${p.id}. ${p.name}</span>
+              <span class="log-meta">${log.time} · +30 min</span>
+              ${log.note ? `<span class="log-note">${escapeHtml(log.note)}</span>` : ""}
+            </div>
+            <button type="button" class="btn-del">Borrar</button>
+          `;
+          row.querySelector(".btn-del").addEventListener("click", () => {
+            state.logs = state.logs.filter(x => x.id !== log.id);
+            saveLocal();
+            render();
+          });
+          logsList.appendChild(row);
+        });
+      }
+
+      // Vista Progreso
+      document.getElementById("statWeekHours").textContent = `${weekHours.toFixed(1)} h`;
+      document.getElementById("statTodayBlocks").textContent = `${todayBlocks} / ${DAILY_GOAL_BLOCKS}`;
+      document.getElementById("statCompletedWeeks").textContent = String(state.completedWeeks || 0);
+
+      const weekGrid = document.getElementById("weekGrid");
+      weekGrid.innerHTML = "";
+      const todayIdx = getMondayIndex();
+      WEEK_DAYS.forEach((dayName, idx) => {
+        const d = new Date();
+        d.setDate(d.getDate() + (idx - todayIdx));
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        const h = state.logs.filter(l => l.date === key).length * 0.5;
+        const box = document.createElement("div");
+        box.className = `day-card ${idx === todayIdx ? "today" : ""} ${h >= 6 ? "done" : ""}`;
+        box.innerHTML = `
+          <div class="day-name">${dayName}</div>
+          <div class="day-hours">${h.toFixed(1)} h</div>
+          <div class="day-lock">${idx === todayIdx ? "Activo hoy" : "Solo lectura"}</div>
+        `;
+        weekGrid.appendChild(box);
+      });
     }
 
-    function renderLogRows(container, dayKey, entries) {
-      if (!entries.length) {
-        container.innerHTML = `<div class="glass-sub rounded-2xl p-4 text-center text-xs text-[#A1A1A6]">Aún no hay bloques de 30 min registrados.</div>`;
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function toggleTimer() {
+      timerRunning = !timerRunning;
+      if (timerRunning) {
+        tickInterval = setInterval(() => {
+          state.elapsedTodaySeconds += 1;
+          state.blockRemainingSeconds -= 1;
+          if (state.blockRemainingSeconds <= 0) {
+            state.blockRemainingSeconds = BLOCK_SECONDS;
+            addBlock();
+          } else {
+            saveLocal();
+            render();
+          }
+        }, 1000);
+      } else {
+        clearInterval(tickInterval);
+      }
+      render();
+    }
+
+    // CLASIFICADOR DE ERRORES FIRESTORE
+    function setSyncUI(status, text, diag, raw, isOk = false) {
+      const pill = document.getElementById("syncPill");
+      pill.className = "sync-pill" + (status === "ok" ? " ok" : status === "err" ? " err" : "");
+      document.getElementById("syncPillText").textContent = text;
+      const modalStatus = document.getElementById("modalStatus");
+      modalStatus.textContent = text;
+      modalStatus.style.color =
+        status === "ok" ? "var(--ok)" : status === "err" ? "var(--danger)" : "var(--warn)";
+      document.getElementById("modalLastSync").textContent = state.lastSync || "Sin sincronizar aún";
+      document.getElementById("modalDiag").textContent = diag;
+      const rawEl = document.getElementById("modalRaw");
+      rawEl.textContent = raw || "";
+      rawEl.className = "err-raw" + (isOk ? " ok" : "");
+    }
+
+    function clasificarError(err) {
+      const code = String(err?.code || "").toLowerCase();
+      const msg = String(err?.message || err || "");
+      const lower = msg.toLowerCase();
+
+      if (firebaseConfig.apiKey.includes("PEGA_AQUI")) {
+        return {
+          diag: "Falta pegar tu API key vigente en firebaseConfig dentro de index.html.",
+          raw: "CONFIG_MISSING: Reemplaza PEGA_AQUI_TU_API_KEY_VIGENTE."
+        };
+      }
+      if (lower.includes("permission denied on the service") || lower.includes("service_disabled")) {
+        return {
+          diag: "No son las reglas de Firestore. En Google Cloud (proyecto slaxtracker) revisa que Cloud Firestore API esté habilitada, que la base (default) exista y que tu API key siga activa y permita https://slaxtoti.github.io/*.",
+          raw: `${code || "PERMISSION_DENIED"} · ${msg}`
+        };
+      }
+      if (lower.includes("missing or insufficient permissions") || code === "permission-denied") {
+        return {
+          diag: "La petición sí llegó a Firestore, pero las reglas de seguridad bloquearon el acceso a /slaxtracker/studio_state. Publica las reglas de abajo y espera 30 segundos.",
+          raw: `${code || "permission-denied"} · ${msg}`
+        };
+      }
+      if (code === "not-found") {
+        return {
+          diag: "No se encontró el documento (o falta crear la base (default)). Si ya creaste la base, pulsa «Subir datos».",
+          raw: `${code} · ${msg}`
+        };
+      }
+      return {
+        diag: "No se pudo completar la operación con Firebase. Revisa tu conexión y la consola (F12).",
+        raw: `${code || "error"} · ${msg}`
+      };
+    }
+
+    async function testConnection() {
+      if (!studioRef) return;
+      if (firebaseConfig.apiKey.includes("PEGA_AQUI")) {
+        const info = clasificarError({});
+        setSyncUI("warn", "Falta API key", info.diag, info.raw);
         return;
       }
-      container.innerHTML = entries.map(e => `
-        <div class="glass-sub rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-3">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full accent-soft-bg accent-text border accent-border">${escapeHtml(e.phaseTitle)}</span>
-              <span class="text-[11px] font-semibold text-[#A1A1A6] tabular-nums">${escapeHtml(e.time)} · +${Number(e.minutes) || 30} min</span>
-            </div>
-            ${e.note ? `<p class="text-xs text-white/90 mt-1 truncate">${escapeHtml(e.note)}</p>` : ""}
-          </div>
-          <button type="button" onclick="window.deleteEntry('${escapeHtml(dayKey)}', '${escapeHtml(e.id)}')"
-            class="text-[11px] font-bold text-[#A1A1A6] hover:text-[#FF453A] px-2.5 py-1 rounded-full hover:bg-[#FF453A]/10 transition shrink-0">
-            Borrar
-          </button>
-        </div>
-      `).join("");
-    }
-
-    function renderProgressView() {
-      const stats = computeStats();
-      document.getElementById("weekly-hours-text").textContent = `${stats.weeklyHours.toFixed(1)} / ${WEEK_GOAL_HOURS}.0 h`;
-      document.getElementById("weekly-hours-bar").style.width = `${Math.min(100, (stats.weeklyHours / WEEK_GOAL_HOURS) * 100)}%`;
-      document.getElementById("carryover-badge").textContent = `Pendiente para domingo: ${stats.carryoverHours.toFixed(1)} h`;
-      document.getElementById("stat-days-met").textContent = `${stats.daysMeetingGoal} / 6`;
-      document.getElementById("stat-total-blocks").textContent = String(stats.totalBlocksWeek);
-      document.getElementById("stat-carryover-num").textContent = `${stats.carryoverHours.toFixed(1)} h`;
-
-      document.getElementById("completed-weeks-num").textContent = String(state.completedWeeks);
-      document.getElementById("completed-weeks-label").textContent = state.completedWeeks === 1 ? "semana" : "semanas";
-
-      const strip = document.getElementById("day-pills");
-      strip.querySelectorAll("button").forEach(b => b.remove());
-      DAYS.forEach(d => {
-        const isSelected = d.key === state.selectedDayKey;
-        const hasLogs = state.days[d.key].entries.length > 0;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.dataset.dayKey = d.key;
-        btn.className = `relative z-10 py-2 px-1 rounded-full flex flex-col items-center justify-center transition-colors ${isSelected ? "text-white font-extrabold" : "text-[#A1A1A6] hover:text-white font-semibold"}`;
-        btn.innerHTML = `<span class="text-xs leading-none">${d.short}</span><span class="w-1.5 h-1.5 rounded-full mt-1.5 ${isSelected ? "bg-white/85" : hasLogs ? "accent-bg" : "bg-transparent"}"></span>`;
-        btn.onclick = () => { state.selectedDayKey = d.key; save(false); renderProgressView(); };
-        strip.appendChild(btn);
-      });
-      requestAnimationFrame(() => syncPillThumb("day-pills", "day-pill-thumb", strip.querySelector(`[data-day-key="${state.selectedDayKey}"]`), false));
-
-      const selObj = DAYS.find(d => d.key === state.selectedDayKey) || DAYS[0];
-      const selEntries = state.days[selObj.key].entries;
-      const selHours = selEntries.reduce((acc, e) => acc + (e.minutes || 30) / 60, 0);
-      document.getElementById("sel-day-badge").textContent = selObj.dayNum;
-      document.getElementById("sel-day-title").textContent = selObj.full;
-      document.getElementById("sel-day-hours").textContent = `${selHours.toFixed(1)} / 6.0 h`;
-      document.getElementById("sel-day-bar").style.width = `${Math.min(100, (selHours / 6) * 100)}%`;
-      renderLogRows(document.getElementById("sel-day-logs"), selObj.key, selEntries);
-
-      const maxPhaseH = Math.max(1, ...stats.phaseHours);
-      document.getElementById("phase-breakdown-list").innerHTML = PHASES.map(p => {
-        const hrs = stats.phaseHours[p.id];
-        const pct = Math.round((hrs / maxPhaseH) * 100);
-        return `
-          <div class="space-y-1.5">
-            <div class="flex justify-between text-xs font-semibold gap-2">
-              <span class="text-white/90 truncate">${p.num}. ${p.title}</span>
-              <span class="accent-text font-bold tabular-nums shrink-0">${hrs.toFixed(1)} h</span>
-            </div>
-            <div class="w-full h-2 bg-black/50 rounded-full overflow-hidden border border-white/10">
-              <div class="h-full bg-[#6E7BFF] rounded-full transition-all duration-500" style="width: ${pct}%"></div>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function renderHeaderAndTabs() {
-      const isWork = state.activeTab === "work";
-      document.getElementById("view-work").classList.toggle("hidden", !isWork);
-      document.getElementById("view-progress").classList.toggle("hidden", isWork);
-
-      const deskInd = document.getElementById("desktop-nav-indicator");
-      const mobInd = document.getElementById("mobile-nav-indicator");
-      if (deskInd) deskInd.style.transform = isWork ? "translateX(0%)" : "translateX(100%)";
-      if (mobInd) mobInd.style.transform = isWork ? "translateX(0%)" : "translateX(100%)";
-
-      document.getElementById("desk-tab-work").className = `relative z-10 h-full rounded-full text-xs transition-colors flex items-center justify-center gap-1.5 ${isWork ? "font-bold text-white" : "font-semibold text-[#A1A1A6] hover:text-white"}`;
-      document.getElementById("desk-tab-progress").className = `relative z-10 h-full rounded-full text-xs transition-colors flex items-center justify-center gap-1.5 ${!isWork ? "font-bold text-white" : "font-semibold text-[#A1A1A6] hover:text-white"}`;
-
-      document.getElementById("mob-tab-work").className = `relative z-10 flex flex-col items-center justify-center gap-0.5 py-2 rounded-full transition ${isWork ? "accent-text" : "text-[#A1A1A6]"}`;
-      document.getElementById("mob-tab-progress").className = `relative z-10 flex flex-col items-center justify-center gap-0.5 py-2 rounded-full transition ${!isWork ? "accent-text" : "text-[#A1A1A6]"}`;
-
-      document.getElementById("icon-sound-on").classList.toggle("hidden", state.muted);
-      document.getElementById("icon-sound-off").classList.toggle("hidden", !state.muted);
-
-      const todayObj = DAYS.find(d => d.key === getTodayKey());
-      const dStr = new Date().toLocaleDateString("es-CO", { day: "2-digit", month: "short" });
-      document.getElementById("today-date-text").textContent = `${todayObj.short} · ${dStr}`;
-    }
-
-    function renderAll() {
-      renderHeaderAndTabs();
-      renderDialAndStatus();
-      if (state.activeTab === "work") renderWorkView();
-      else renderProgressView();
-      refreshSyncModalContent();
-    }
-
-    // Global actions
-    window.openSyncModal = () => {
-      refreshSyncModalContent();
-      const m = document.getElementById("sync-modal");
-      m.classList.remove("hidden"); m.classList.add("flex");
-      if (syncStatus.mode === "connecting") {
-        diagnoseFirestore(true);
-      }
-    };
-    window.closeSyncModal = () => {
-      const m = document.getElementById("sync-modal");
-      m.classList.add("hidden"); m.classList.remove("flex");
-    };
-    window.runManualDiagnostic = async () => {
-      updateSyncUI("connecting", "Probando conexión directa con Cloud Firestore…", { label: "Probando…", code: "", showRules: false });
-      const res = await diagnoseFirestore(false);
-      if (res.ok && res.status === 200) {
-        showToast("Cloud Firestore responde bien (HTTP 200)");
-      } else if (res.ok && res.missingDoc) {
-        showToast("DB lista · Subiendo estado inicial…");
-      } else {
-        showToast("Firebase rechazó o no respondió · Revisa el mensaje");
-      }
-    };
-    window.forceUploadNow = async () => {
-      state.updatedAt = Date.now();
-      saveLocalOnly();
-      const ok = await pushToCloud(false);
-      showToast(ok ? "Datos subidos a Firebase correctamente" : "No se pudo subir · Revisa el detalle en pantalla");
-    };
-    window.forceDownloadNow = async () => {
-      await pullFromServer();
-    };
-    window.copySuggestedRules = async () => {
-      const code = document.getElementById("sync-rules-code")?.textContent || "";
       try {
-        await navigator.clipboard.writeText(code);
-        showToast("Reglas copiadas al portapapeles");
-      } catch (_) {
-        showToast("Selecciona el texto y cópialo manualmente");
+        const snap = await getDoc(studioRef);
+        state.lastSync = new Date().toLocaleString("es-ES");
+        saveLocal();
+        setSyncUI(
+          "ok",
+          "Conectado",
+          snap.exists()
+            ? "Conexión correcta con slaxtracker / studio_state."
+            : "Conexión correcta. La nube aún está vacía: pulsa «Subir datos» para respaldar tus bloques locales.",
+          snap.exists() ? "OK · Documento encontrado." : "OK · Listo para crear studio_state.",
+          true
+        );
+      } catch (err) {
+        const info = clasificarError(err);
+        setSyncUI("err", "Sin sync", info.diag, info.raw);
       }
-    };
+    }
 
-    window.testNotificationSound = () => {
-      ensureAudioEngine();
-      playChime(false, true);
-      showToast(state.muted ? "Vista previa (el sonido sigue silenciado)" : "Probando alarma de alto volumen");
-    };
-
-    window.switchTab = (tab) => {
-      state.activeTab = tab;
-      save(false);
-      const el = document.getElementById(tab === "work" ? "view-work" : "view-progress");
-      el.classList.remove("view-enter");
-      void el.offsetWidth;
-      el.classList.add("view-enter");
-      renderAll();
-    };
-
-    window.selectPhase = (idx) => {
-      state.activePhaseIdx = idx;
-      save(true, true);
-      renderAll();
-    };
-
-    window.toggleTimer = () => {
-      ensureAudioEngine();
-      if (state.status === "break" || state.status === "break_paused") return;
-      if (state.status === "running") {
-        state.remainingWhenPausedSec = getRemainingSec();
-        state.timerEndMs = null;
-        state.status = "paused";
-      } else {
-        state.timerEndMs = Date.now() + getRemainingSec() * 1000;
-        state.status = "running";
+    async function pushCloud() {
+      if (!studioRef) return;
+      if (firebaseConfig.apiKey.includes("PEGA_AQUI")) {
+        const info = clasificarError({});
+        setSyncUI("warn", "Falta API key", info.diag, info.raw);
+        return;
       }
-      save(true, true);
-      renderDialAndStatus();
-    };
-
-    window.resetCurrentBlock = () => {
-      state.status = "idle";
-      state.timerEndMs = null;
-      state.remainingWhenPausedSec = BLOCK_SEC;
-      save(true, true);
-      renderDialAndStatus();
-      showToast("Bloque reiniciado a 30:00");
-    };
-
-    window.quickCompleteBlock = () => {
-      ensureAudioEngine();
-      saveEntry(getTodayKey(), state.activePhaseIdx, state.currentNote, Date.now());
-      trackEvent("slax_block_completed", { phase_num: state.activePhaseIdx + 1, source: "quick_complete" });
-      state.currentNote = "";
-      const noteInput = document.getElementById("block-note-input");
-      if (noteInput) noteInput.value = "";
-      state.status = "break";
-      state.timerEndMs = Date.now() + BREAK_SEC * 1000;
-      state.remainingWhenPausedSec = BREAK_SEC;
-      save(true, true, true);
-      playChime(false);
-      showToast("Bloque de 30 min registrado · Pausa activa");
-      renderAll();
-    };
-
-    window.continueAfterBreak = () => {
-      ensureAudioEngine();
-      const sel = document.getElementById("break-next-phase");
-      if (sel) state.activePhaseIdx = Number(sel.value) || 0;
-      state.status = "running";
-      state.timerEndMs = Date.now() + BLOCK_SEC * 1000;
-      state.remainingWhenPausedSec = BLOCK_SEC;
-      save(true, true);
-      renderAll();
-    };
-
-    window.dismissBreakToReady = () => {
-      const sel = document.getElementById("break-next-phase");
-      if (sel) state.activePhaseIdx = Number(sel.value) || 0;
-      state.status = "idle";
-      state.timerEndMs = null;
-      state.remainingWhenPausedSec = BLOCK_SEC;
-      save(true, true);
-      renderAll();
-    };
-
-    window.deleteEntry = (dayKey, entryId) => {
-      state.days[dayKey].entries = state.days[dayKey].entries.filter(e => e.id !== entryId);
-      save(true, true, true);
-      renderAll();
-      showToast("Registro eliminado");
-    };
-
-    window.addManualBlockToSelectedDay = () => {
-      saveEntry(state.selectedDayKey, state.activePhaseIdx, "Registro manual", Date.now());
-      trackEvent("slax_block_completed", { phase_num: state.activePhaseIdx + 1, source: "manual" });
-      save(true, true, true);
-      renderAll();
-      showToast("+30 min añadidos al día seleccionado");
-    };
-
-    window.toggleMute = () => {
-      state.muted = !state.muted;
-      save(true, true);
-      renderHeaderAndTabs();
-      if (!state.muted) {
-        ensureAudioEngine();
-        playTonePair(audioCtx, 880, audioCtx.currentTime + 0.02, 0.28, 0.55);
-      }
-      showToast(state.muted ? "Sonido silenciado" : "Sonido activado");
-    };
-
-    window.toggleFullscreen = async () => {
       try {
-        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-          if (document.documentElement.requestFullscreen) {
-            await document.documentElement.requestFullscreen();
-          } else if (document.documentElement.webkitRequestFullscreen) {
-            await document.documentElement.webkitRequestFullscreen();
-          } else {
-            document.body.classList.toggle("pseudo-fullscreen");
-          }
-        } else {
-          if (document.exitFullscreen) await document.exitFullscreen();
-          else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+        const payload = {
+          projectTitle: state.projectTitle,
+          selectedPhase: state.selectedPhase,
+          completedWeeks: state.completedWeeks,
+          elapsedTodaySeconds: state.elapsedTodaySeconds,
+          logs: state.logs,
+          updatedAt: serverTimestamp()
+        };
+        await setDoc(studioRef, payload, { merge: true });
+        state.lastSync = new Date().toLocaleString("es-ES");
+        saveLocal();
+        setSyncUI("ok", "Sincronizado", "Tus registros locales se subieron correctamente a Firestore.", "OK · setDoc completado.", true);
+      } catch (err) {
+        const info = clasificarError(err);
+        setSyncUI("err", "Sin sync", info.diag, info.raw);
+      }
+    }
+
+    async function pullCloud() {
+      if (!studioRef) return;
+      if (firebaseConfig.apiKey.includes("PEGA_AQUI")) {
+        const info = clasificarError({});
+        setSyncUI("warn", "Falta API key", info.diag, info.raw);
+        return;
+      }
+      if (state.logs.length > 0 && !confirm("¿Seguro que quieres traer los datos de la nube y reemplazar los registros locales actuales?")) {
+        return;
+      }
+      try {
+        const snap = await getDoc(studioRef);
+        if (!snap.exists()) {
+          setSyncUI("warn", "Nube vacía", "No existe aún studio_state en Firestore. Pulsa primero «Subir datos».", "EMPTY · Sin documento.");
+          return;
         }
-      } catch (_) {
-        document.body.classList.toggle("pseudo-fullscreen");
+        const data = snap.data();
+        state.projectTitle = data.projectTitle || state.projectTitle;
+        state.selectedPhase = data.selectedPhase || state.selectedPhase;
+        state.completedWeeks = Number.isFinite(data.completedWeeks) ? data.completedWeeks : state.completedWeeks;
+        state.elapsedTodaySeconds = Number.isFinite(data.elapsedTodaySeconds) ? data.elapsedTodaySeconds : state.elapsedTodaySeconds;
+        state.logs = Array.isArray(data.logs) ? data.logs : state.logs;
+        state.lastSync = new Date().toLocaleString("es-ES");
+        saveLocal();
+        render();
+        setSyncUI("ok", "Sincronizado", "Datos descargados correctamente desde la nube.", "OK · getDoc completado.", true);
+      } catch (err) {
+        const info = clasificarError(err);
+        setSyncUI("err", "Sin sync", info.diag, info.raw);
       }
-      syncFullscreenState();
-    };
+    }
 
-    window.openResetWeekConfirm = () => {
-      const m = document.getElementById("confirm-reset-modal");
-      m.classList.remove("hidden"); m.classList.add("flex");
-    };
-    window.closeResetWeekConfirm = () => {
-      const m = document.getElementById("confirm-reset-modal");
-      m.classList.add("hidden"); m.classList.remove("flex");
-    };
-    window.confirmResetWeek = () => {
-      window.closeResetWeekConfirm();
-      state.completedWeeks += 1;
-      trackEvent("slax_week_completed", { completed_weeks: state.completedWeeks });
-      state.days = createEmptyDays();
-      state.status = "idle";
-      state.timerEndMs = null;
-      state.remainingWhenPausedSec = BLOCK_SEC;
-      save(true, true, true);
-      renderAll();
-      const modal = document.getElementById("week-celebration");
-      document.getElementById("celebration-count").textContent = String(state.completedWeeks);
-      document.getElementById("celebration-count-label").textContent = state.completedWeeks === 1 ? "semana completada" : "semanas completadas";
-      document.getElementById("celebration-burst").innerHTML = Array.from({ length: 14 }, (_, i) => {
-        const angle = (i / 14) * Math.PI * 2;
-        const dist = 70 + (i % 3) * 22;
-        return `<span style="--dx:${Math.cos(angle) * dist}px;--dy:${Math.sin(angle) * dist}px;animation-delay:${(i % 4) * 40}ms"></span>`;
-      }).join("");
-      modal.classList.remove("hidden"); modal.classList.add("flex");
-    };
-    window.closeWeekCelebration = () => {
-      const m = document.getElementById("week-celebration");
-      m.classList.add("hidden"); m.classList.remove("flex");
-    };
-
-    // Input bindings (debounced cloud writes to avoid unnecessary quota usage)
-    document.getElementById("project-title-input").addEventListener("input", (e) => {
-      state.projectTitle = e.target.value;
-      save(true, false);
+    // EVENTOS
+    document.getElementById("playPauseBtn").addEventListener("click", toggleTimer);
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      state.blockRemainingSeconds = BLOCK_SECONDS;
+      saveLocal();
+      render();
     });
-    const noteEl = document.getElementById("block-note-input");
-    noteEl.value = state.currentNote;
-    noteEl.addEventListener("input", (e) => {
-      state.currentNote = e.target.value;
-      save(true, false);
+    document.getElementById("add30Btn").addEventListener("click", () => addBlock());
+    document.getElementById("testAlarmBtn").addEventListener("click", playAlarm);
+    document.getElementById("soundToggle").addEventListener("click", () => {
+      state.soundEnabled = !state.soundEnabled;
+      saveLocal();
+      render();
+    });
+    document.getElementById("fullscreenBtn").addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
     });
 
-    // Desktop Spacebar shortcut
-    document.addEventListener("keydown", (e) => {
-      if (e.code === "Space" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) {
+    // Tabs
+    const tabTrabajo = document.getElementById("tabTrabajo");
+    const tabProgreso = document.getElementById("tabProgreso");
+    const viewTrabajo = document.getElementById("viewTrabajo");
+    const viewProgreso = document.getElementById("viewProgreso");
+
+    tabTrabajo.addEventListener("click", () => {
+      tabTrabajo.classList.add("active");
+      tabProgreso.classList.remove("active");
+      viewTrabajo.classList.remove("hidden");
+      viewProgreso.classList.add("hidden");
+    });
+
+    tabProgreso.addEventListener("click", () => {
+      tabProgreso.classList.add("active");
+      tabTrabajo.classList.remove("active");
+      viewProgreso.classList.remove("hidden");
+      viewTrabajo.classList.add("hidden");
+    });
+
+    document.getElementById("completeWeekBtn").addEventListener("click", () => {
+      if (confirm("¿Marcar esta semana como completada?")) {
+        state.completedWeeks = (state.completedWeeks || 0) + 1;
+        saveLocal();
+        render();
+      }
+    });
+
+    // Modal
+    const fbModal = document.getElementById("fbModal");
+    document.getElementById("syncPill").addEventListener("click", () => {
+      document.getElementById("modalLocalCount").textContent = `${state.logs.length} bloques`;
+      fbModal.classList.remove("hidden");
+    });
+    document.getElementById("closeModalBtn").addEventListener("click", () => fbModal.classList.add("hidden"));
+    fbModal.addEventListener("click", e => {
+      if (e.target === fbModal) fbModal.classList.add("hidden");
+    });
+    document.getElementById("copyRulesBtn").addEventListener("click", async () => {
+      const text = document.getElementById("rulesCode").textContent;
+      await navigator.clipboard.writeText(text);
+      const btn = document.getElementById("copyRulesBtn");
+      btn.textContent = "Copiado";
+      setTimeout(() => (btn.textContent = "Copiar"), 1500);
+    });
+    document.getElementById("btnTestConn").addEventListener("click", testConnection);
+    document.getElementById("btnPushCloud").addEventListener("click", pushCloud);
+    document.getElementById("btnPullCloud").addEventListener("click", pullCloud);
+
+    // Atajo Espacio (ignora cuando escribes en el input de nota)
+    window.addEventListener("keydown", e => {
+      if (e.code === "Space" && document.activeElement?.tagName !== "INPUT") {
         e.preventDefault();
-        window.toggleTimer();
+        toggleTimer();
       }
     });
 
-    // Background resilience + Fullscreen sync listeners
-    ["visibilitychange", "focus", "pageshow"].forEach(evt => {
-      window.addEventListener(evt, () => {
-        checkTimerTransitions();
-        renderDialAndStatus();
-        syncFullscreenState();
-      });
-    });
-
-    ["fullscreenchange", "webkitfullscreenchange"].forEach(evt => {
-      document.addEventListener(evt, () => {
-        syncFullscreenState();
-      });
-    });
-
-    window.addEventListener("resize", () => {
-      syncFullscreenState();
-      if (state.activeTab === "work") {
-        syncPillThumb("step-pills-track", "step-pill-thumb", document.querySelector(`[data-step-idx="${state.activePhaseIdx}"]`), true);
-      } else {
-        syncPillThumb("day-pills", "day-pill-thumb", document.querySelector(`[data-day-key="${state.selectedDayKey}"]`), false);
-      }
-    });
-
-    // Exponer utilidades para depuración rápida en consola (F12)
-    window.slaxFirebase = {
-      app,
-      db,
-      forceSync: () => pushToCloud(false),
-      pull: () => pullFromServer(),
-      diagnose: () => diagnoseFirestore(false),
-      getStatus: () => ({ ...syncStatus })
-    };
-
-    // Start real-time Firestore subscription con timeout de diagnóstico
-    if (stateDocRef) {
-      connectTimeoutId = setTimeout(() => {
-        if (!hasInitialRemoteSync && syncStatus.mode === "connecting") {
-          diagnoseFirestore(true);
-        }
-      }, 5500);
-
-      onSnapshot(
-        stateDocRef,
-        (docSnap) => {
-          if (docSnap.metadata.hasPendingWrites || docSnap.metadata.fromCache) return;
-          if (connectTimeoutId) { clearTimeout(connectTimeoutId); connectTimeoutId = null; }
-
-          if (!docSnap.exists()) {
-            hasInitialRemoteSync = true;
-            // Si hay datos locales, los subimos como estado inicial; si es una pestaña vacía, creamos el doc base
-            state.updatedAt = state.updatedAt || Date.now();
-            saveLocalOnly();
-            pushToCloud(false);
-            return;
-          }
-
-          const remote = docSnap.data();
-          if (remote.sourceClientId === CLIENT_ID) {
-            updateSyncUI("synced", "Sincronizado en tiempo real con Firebase (slaxtracker).", { label: "En la nube", code: "", showRules: false });
-            hasInitialRemoteSync = true;
-            return;
-          }
-
-          const remoteUpdatedAt = typeof remote.updatedAt === "number" ? remote.updatedAt : 0;
-          const localCount = countTotalEntries(state.days);
-          const remoteCount = countTotalEntries(remote.days);
-
-          if (!hasInitialRemoteSync) {
-            hasInitialRemoteSync = true;
-            // Protege registros locales previos si la nube aún está vacía y localStorage no tenía updatedAt
-            if (localCount > 0 && remoteCount === 0 && state.updatedAt === 0) {
-              state.updatedAt = Date.now();
-              saveLocalOnly();
-              pushToCloud(false);
-              return;
-            }
-            if (state.updatedAt > remoteUpdatedAt) {
-              pushToCloud(false);
-              return;
-            }
-          }
-
-          if (remoteUpdatedAt >= state.updatedAt) {
-            applyRemoteState(remote);
-          }
-          updateSyncUI("synced", "Sincronizado en tiempo real con Firebase (slaxtracker).", { label: "En la nube", code: "", showRules: false });
-        },
-        (err) => {
-          if (connectTimeoutId) { clearTimeout(connectTimeoutId); connectTimeoutId = null; }
-          console.warn("Error en la suscripción de Cloud Firestore:", err);
-          const formatted = formatFirestoreError(err);
-          updateSyncUI("error", formatted.message, { label: "Sin sync", code: formatted.code, showRules: formatted.showRules });
-          // Consulta REST para precisar el motivo (p. ej. si falta crear la base de datos o si son reglas)
-          diagnoseFirestore(true);
-        }
-      );
-    } else {
-      updateSyncUI("error", "Firestore no está disponible en este navegador.", { label: "Sin sync", code: "INIT_FAILED" });
-    }
-
-    // Start tick loop
-    syncFullscreenState();
-    checkTimerTransitions();
-    renderAll();
-    setInterval(() => {
-      checkTimerTransitions();
-      renderDialAndStatus();
-    }, 250);
+    // Inicio
+    buildDialTicks();
+    render();
   </script>
 </body>
 </html>
